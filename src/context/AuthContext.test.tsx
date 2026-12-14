@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { AuthProvider, useAuth } from "./AuthContext";
 import { ToastProvider } from "../components/Toast";
 import { AuthSession } from "../api/auth";
+import { apiClient } from "../api/client";
 
 const STORAGE_KEY = "careermate.session";
 
@@ -98,8 +99,53 @@ describe("session persistence", () => {
     });
 });
 
+const unauthorized = () =>
+    ({
+        ok: false,
+        status: 401,
+        json: async () => ({
+            success: false,
+            error: { message: "Invalid or expired token" },
+        }),
+    }) as Response;
+
+const ok = (data: unknown) =>
+    ({
+        ok: true,
+        status: 200,
+        json: async () => ({ success: true, data }),
+    }) as Response;
+
 describe("session expiry", () => {
-    it("signs the user out when the API rejects a stored token", async () => {
+    it("shows no toast to a visitor with nothing stored", async () => {
+        fetchMock.mockResolvedValue(unauthorized());
+        renderProbe();
+
+        await act(async () => {
+            await Promise.resolve();
+        });
+
+        expect(state()).toBe("out");
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(screen.queryByText(/session has expired/i)).toBeNull();
+    });
+
+    it("shows the toast when a request is rejected while signed in", async () => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(session()));
+        fetchMock.mockResolvedValueOnce(ok(session().user));
+        renderProbe();
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+        fetchMock.mockResolvedValueOnce(unauthorized());
+        await act(async () => {
+            await apiClient.get("/resumes").catch(() => undefined);
+        });
+
+        expect(state()).toBe("out");
+        await screen.findByText(/session has expired/i);
+    });
+
+    it("drops a lapsed stored session on load without a toast", async () => {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(session()));
         // The mount-time getMe call answers 401.
         fetchMock.mockResolvedValue({
@@ -116,7 +162,9 @@ describe("session expiry", () => {
 
         await waitFor(() => expect(state()).toBe("out"));
         expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
-        await screen.findByText(/session has expired/i);
+        // The visitor did nothing: a stale session from an earlier visit is
+        // cleared quietly, so the landing page shows no "session expired".
+        expect(screen.queryByText(/session has expired/i)).toBeNull();
     });
 
     it("keeps the session when the API is merely unreachable", async () => {
