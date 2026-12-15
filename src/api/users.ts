@@ -11,9 +11,16 @@ export interface UpdateProfileInput {
     goal?: string;
 }
 
-export function getMe(): Promise<User> {
+/**
+ * `handlesUnauthorized` lets the caller treat a 401 itself: AuthContext checks
+ * a stored session this way on load, where a 401 means the visitor's old
+ * session lapsed while they were away, not that it just expired under them.
+ */
+export function getMe(
+    options: { handlesUnauthorized?: boolean } = {}
+): Promise<User> {
     return apiClient
-        .get<SuccessData<User>>("/users/me")
+        .get<SuccessData<User>>("/users/me", options)
         .then((res) => res.data);
 }
 

@@ -9,7 +9,7 @@ import {
     useState,
 } from "react";
 import { AuthSession, User } from "../api/auth";
-import { setAuthToken, setSessionExpiredHandler } from "../api/client";
+import { ApiError, setAuthToken, setSessionExpiredHandler } from "../api/client";
 import { getMe } from "../api/users";
 import { useToast } from "../components/Toast";
 
@@ -145,18 +145,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     /**
      * Re-read the user once on load: it confirms the stored token still works
-     * and picks up anything changed on another device. A 401 is already
-     * handled above; anything else (the API being down) leaves the stored
-     * session alone.
+     * and picks up anything changed on another device.
+     *
+     * A 401 here means a session left in storage from an earlier visit has
+     * lapsed. The visitor was not doing anything, and may be landing on a
+     * public page, so the stale session is dropped quietly: no "session
+     * expired" toast. That toast is for a 401 while someone is using the app
+     * (the handler above). Anything else (the API being down) leaves the
+     * stored session alone.
      */
     useEffect(() => {
         if (!hasSession.current) return;
         let cancelled = false;
-        getMe()
+        getMe({ handlesUnauthorized: true })
             .then((user) => {
                 if (!cancelled) updateUserRef.current(user);
             })
-            .catch(() => {
+            .catch((err) => {
+                if (cancelled) return;
+                if (err instanceof ApiError && err.status === 401) {
+                    clearStoredSession();
+                    setAuthToken(null);
+                    setSession(null);
+                }
                 // Offline or a server error shouldn't log anyone out.
             });
         return () => {
