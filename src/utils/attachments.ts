@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 /**
  * Files a chat message may carry. Mirrors
  * `CareerMate-BE/src/chat/attachments.js` — the backend enforces these, and
@@ -47,10 +48,10 @@ export function validateAttachment(file: File): string | null {
     const mediaType = mediaTypeOf(file);
 
     if (![...IMAGE_TYPES, ...DOCUMENT_TYPES].includes(mediaType)) {
-        return `${file.name} is not a supported type. Attach a PNG, JPEG, WebP, GIF, or PDF.`;
+        return tr("attach.unsupported", { name: file.name });
     }
     if (file.size > MAX_ATTACHMENT_BYTES) {
-        return `${file.name} is larger than ${MAX_ATTACHMENT_BYTES / (1024 * 1024)}MB.`;
+        return tr("attach.tooLarge", { name: file.name, limit: MAX_ATTACHMENT_BYTES / (1024 * 1024) });
     }
     return null;
 }
@@ -64,7 +65,7 @@ export function toBase64(file: File): Promise<string> {
             const comma = result.indexOf(",");
             resolve(comma >= 0 ? result.slice(comma + 1) : result);
         };
-        reader.onerror = () => reject(new Error(`Could not read ${file.name}.`));
+        reader.onerror = () => reject(new Error(tr("attach.unreadable", { name: file.name })));
         reader.readAsDataURL(file);
     });
 }

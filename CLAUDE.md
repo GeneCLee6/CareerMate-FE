@@ -34,7 +34,13 @@ backend PR merged first, say so at the top of the PR.
 5. **`REACT_APP_*` values are bundled**, so no secret may go in one.
 6. **Never push directly to `main`.**
 7. **Everything written here is in English** — code, comments, docs, commits,
-   PRs, UI copy. This is a public portfolio repository.
+   PRs. This is a public portfolio repository. The interface itself is
+   bilingual: English (source) and Traditional Chinese, in `src/i18n/`.
+8. **No bare interface text.** Visible copy goes through `t("key")` (components,
+   `useT()`) or `tr("key")` (handlers and non-React code). Add every key to
+   `messages.en.ts` first, then `messages.zh-TW.ts` (the type rejects a missing
+   key). First language: `?lang=` in the address (saved) → saved choice → browser
+   (`zh*` → 繁中, else English). The `EN / 中文` switch is in every header.
 
 ## Known traps
 

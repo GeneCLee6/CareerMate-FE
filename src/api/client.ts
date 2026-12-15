@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 const BASE_URL = (
     process.env.REACT_APP_API_BASE_URL ?? "http://localhost:3000/v1"
 ).replace(/\/$/, "");
@@ -85,7 +86,7 @@ async function request<TResponse>(
         if (err instanceof DOMException && err.name === "AbortError") {
             throw err;
         }
-        throw new ApiError("Network error, please try again later.", 0, true);
+        throw new ApiError(tr("api.network"), 0, true);
     }
 
     const payload = (await response.json().catch(() => null)) as
@@ -101,7 +102,7 @@ async function request<TResponse>(
         }
         const message =
             (payload as ErrorBody | null)?.error?.message ??
-            "Something went wrong. Please try again.";
+            tr("common.genericError");
         throw new ApiError(message, response.status);
     }
 
@@ -148,7 +149,7 @@ export async function openStream(
         if (err instanceof DOMException && err.name === "AbortError") {
             throw err;
         }
-        throw new ApiError("Network error, please try again later.", 0, true);
+        throw new ApiError(tr("api.network"), 0, true);
     }
 
     if (!response.ok) {
@@ -157,7 +158,7 @@ export async function openStream(
         }
         const payload = (await response.json().catch(() => null)) as ErrorBody | null;
         throw new ApiError(
-            payload?.error?.message ?? "Something went wrong. Please try again.",
+            payload?.error?.message ?? tr("common.genericError"),
             response.status
         );
     }

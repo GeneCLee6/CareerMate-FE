@@ -1,3 +1,4 @@
+import { MessageKey, useT } from "../../../i18n/i18n";
 import styled from "styled-components";
 import { Section, SectionContainer } from "../../../components/Section";
 import { landingColors, landingLayout } from "../../../styles/tokens";
@@ -8,32 +9,30 @@ import projectReviewerImg from "../../../assets/card-project-reviewer.png";
 
 interface FeatureCardItem {
     img: string;
-    title: string;
-    description: string;
+    title: MessageKey;
+    description: MessageKey;
 }
 
 const FEATURE_CARDS: FeatureCardItem[] = [
     {
         img: mockInterviewImg,
-        title: "AI Mock Interview",
-        description:
-            "Practice real interview questions and get instant feedback.",
+        title: "features.interview.title",
+        description: "features.interview.text",
     },
     {
         img: resumeAnalyzerImg,
-        title: "Resume Analyzer",
-        description: "Upload your resume, and get improvement tips instantly.",
+        title: "features.resume.title",
+        description: "features.resume.text",
     },
     {
         img: careerCoachImg,
-        title: "Career Coach Mode",
-        description: "Discover your ideal job path and skill roadmap.",
+        title: "features.coach.title",
+        description: "features.coach.text",
     },
     {
         img: projectReviewerImg,
-        title: "Project Reviewer",
-        description:
-            "Let AI turn your past projects into strong interview stories.",
+        title: "features.projects.title",
+        description: "features.projects.text",
     },
 ];
 
@@ -91,17 +90,18 @@ const CardDescription = styled.p`
 `;
 
 const FeaturesShowcase = () => {
+    const t = useT();
     return (
         <Section id="features">
             <ShowcaseContainer>
-                <Title>Everything You Need to Grow Your Career</Title>
+                <Title>{t("features.title")}</Title>
                 <Grid>
                     {FEATURE_CARDS.map((card) => (
                         <Card key={card.title}>
-                            <CardImage src={card.img} alt={card.title} />
-                            <CardTitle>{card.title}</CardTitle>
+                            <CardImage src={card.img} alt={t(card.title)} />
+                            <CardTitle>{t(card.title)}</CardTitle>
                             <CardDescription>
-                                {card.description}
+                                {t(card.description)}
                             </CardDescription>
                         </Card>
                     ))}

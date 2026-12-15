@@ -1,6 +1,8 @@
+import { tr, useT } from "../../i18n/i18n";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { ArrowUp, Menu, Mic, Plus } from "lucide-react";
+import LanguageSwitch from "../../components/LanguageSwitch";
 import UserMenu from "../../components/UserMenu";
 import Avatar from "../../components/Avatar";
 import Icon from "../../components/Icon";
@@ -415,6 +417,7 @@ const SendButton = styled.button`
 `;
 
 const Chat = () => {
+    const t = useT();
     const { user } = useAuth();
     const showToast = useToast();
 
@@ -521,12 +524,12 @@ const Chat = () => {
             try {
                 const resume = await uploadResume(file, setUploadProgress);
                 setResumes((prev) => [resume, ...prev]);
-                showToast("Resume uploaded");
+                showToast(tr("chat.resumeUploaded"));
             } catch (err) {
                 const message =
                     err instanceof ApiError
                         ? err.message
-                        : "Upload failed. Please try again.";
+                        : tr("upload.failed");
                 // The toast times out; the sidebar keeps the reason visible.
                 setUploadError(message);
                 showToast(message, 5000);
@@ -545,13 +548,13 @@ const Chat = () => {
             setResumes((prev) => prev.filter((r) => r.id !== resume.id));
             try {
                 await deleteResume(resume.id);
-                showToast("Resume deleted");
+                showToast(tr("chat.resumeDeleted"));
             } catch (err) {
                 setResumes(previous);
                 showToast(
                     err instanceof ApiError
                         ? err.message
-                        : "Could not delete the resume."
+                        : tr("chat.deleteResumeFailed")
                 );
             }
         },
@@ -568,7 +571,7 @@ const Chat = () => {
             showToast(
                 err instanceof ApiError
                     ? err.message
-                    : "Could not download that resume."
+                    : tr("chat.downloadFailed")
             );
         }
     }
@@ -586,7 +589,7 @@ const Chat = () => {
             setChatError(
                 err instanceof ApiError
                     ? err.message
-                    : "Could not open that conversation."
+                    : tr("chat.openFailed")
             );
             setMessages([]);
         } finally {
@@ -614,7 +617,7 @@ const Chat = () => {
         // here — the irreversible bulk delete in Settings gets a real dialog.
         if (
             !window.confirm(
-                "Delete this conversation? This cannot be undone."
+                tr("chat.deleteConfirm")
             )
         ) {
             return;
@@ -629,12 +632,12 @@ const Chat = () => {
             setConversations((prev) =>
                 prev.filter((c) => c.id !== conversationId)
             );
-            showToast("Conversation deleted");
+            showToast(tr("chat.conversationDeleted"));
         } catch (err) {
             setChatError(
                 err instanceof ApiError
                     ? err.message
-                    : "Could not delete that conversation. Please try again."
+                    : tr("chat.deleteFailed")
             );
         } finally {
             setClearing(false);
@@ -650,7 +653,7 @@ const Chat = () => {
         setChatError(null);
 
         if (attachments.length + picked.length > MAX_ATTACHMENTS) {
-            setChatError(`You can attach up to ${MAX_ATTACHMENTS} files at once.`);
+            setChatError(tr("chat.attachLimit", { max: MAX_ATTACHMENTS }));
             return;
         }
 
@@ -775,7 +778,7 @@ const Chat = () => {
             setChatError(
                 err instanceof ApiError
                     ? err.message
-                    : "Could not send that message. Please try again."
+                    : tr("chat.sendFailed")
             );
         } finally {
             setSending(false);
@@ -811,19 +814,18 @@ const Chat = () => {
                     <MenuButton
                         type="button"
                         onClick={() => setDrawerOpen(true)}
-                        aria-label="Open resume panel"
+                        aria-label={t("chat.openPanel")}
                     >
                         <Icon icon={Menu} size="lg" />
                     </MenuButton>
                     <TopBarSpacer />
+                    <LanguageSwitch />
                     <UserMenu />
                 </TopBar>
 
                 {!aiConfigured && (
                     <StatusNotice role="status">
-                        The assistant is not configured on this server yet, so
-                        replies are unavailable. Everything else — resumes,
-                        profile, settings — still works.
+                        {t("chat.notConfigured")}
                     </StatusNotice>
                 )}
                 {messages.length > 0 && conversationId && (
@@ -833,13 +835,13 @@ const Chat = () => {
                             onClick={handleClearConversation}
                             disabled={clearing || sending}
                         >
-                            {clearing ? "Deleting…" : "Delete this conversation"}
+                            {clearing ? t("common.deleting") : t("chat.deleteConversation")}
                         </ClearButton>
                     </ThreadTools>
                 )}
                 <Thread ref={threadRef}>
                     {loadingThread ? (
-                        <ThreadLoading>Loading your conversation…</ThreadLoading>
+                        <ThreadLoading>{t("chat.loading")}</ThreadLoading>
                     ) : messages.length === 0 ? (
                         <Greeting>
                             <GreetingTitle>
@@ -871,7 +873,7 @@ const Chat = () => {
                                     <MessageBody>
                                         <Author>
                                             {message.role === "user"
-                                                ? "You"
+                                                ? t("chat.you")
                                                 : "CareerMate AI"}
                                         </Author>
                                         <Bubble>{message.content}</Bubble>
@@ -927,7 +929,7 @@ const Chat = () => {
                                             onClick={() =>
                                                 removeAttachment(attachment.id)
                                             }
-                                            aria-label={`Remove ${attachment.fileName}`}
+                                            aria-label={t("chat.removeAttachment", { name: attachment.fileName })}
                                         >
                                             ×
                                         </ChipRemove>
@@ -954,11 +956,11 @@ const Chat = () => {
                             }}
                             placeholder={
                                 speech.listening
-                                    ? "Listening…"
-                                    : "Type your question..."
+                                    ? t("chat.listening")
+                                    : t("chat.placeholder")
                             }
                             rows={1}
-                            aria-label="Message CareerMate AI"
+                            aria-label={t("chat.messageLabel")}
                         />
                         <ComposerActions>
                             <HiddenInput
@@ -972,7 +974,7 @@ const Chat = () => {
                                 type="button"
                                 onClick={() => attachInputRef.current?.click()}
                                 disabled={attachments.length >= MAX_ATTACHMENTS}
-                                aria-label="Add attachment"
+                                aria-label={t("chat.addAttachment")}
                             >
                                 <Icon icon={Plus} size="lg" />
                             </RoundButton>
@@ -984,8 +986,8 @@ const Chat = () => {
                                             speech.setLanguage(e.target.value)
                                         }
                                         disabled={speech.listening}
-                                        aria-label="Dictation language"
-                                        title="Dictation language"
+                                        aria-label={t("chat.dictationLanguage")}
+                                        title={t("chat.dictationLanguage")}
                                     >
                                         {DICTATION_LANGUAGES.map((language) => (
                                             <option
@@ -1007,8 +1009,8 @@ const Chat = () => {
                                         }
                                         aria-label={
                                             speech.listening
-                                                ? "Stop dictating"
-                                                : "Dictate a message"
+                                                ? t("chat.stopDictating")
+                                                : t("chat.dictate")
                                         }
                                         aria-pressed={speech.listening}
                                     >
@@ -1025,7 +1027,7 @@ const Chat = () => {
                                             attachments.length === 0) ||
                                         sending
                                     }
-                                    aria-label="Send message"
+                                    aria-label={t("chat.send")}
                                 >
                                     <Icon icon={ArrowUp} size="lg" />
                                 </SendButton>

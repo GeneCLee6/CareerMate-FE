@@ -1,3 +1,4 @@
+import { MessageKey, useT } from "../../../i18n/i18n";
 import styled from "styled-components";
 import { Section, SectionContainer } from "../../../components/Section";
 import { landingColors, landingLayout } from "../../../styles/tokens";
@@ -6,23 +7,23 @@ import jasonImg from "../../../assets/testimonial-jason.png";
 
 interface TestimonialItem {
     img: string;
-    quote: string;
+    quote: MessageKey;
     name: string;
-    role: string;
+    role: MessageKey;
 }
 
 const TESTIMONIALS: TestimonialItem[] = [
     {
         img: emilyImg,
-        quote: "“CareerMate AI helped me improve my resume and confidence — I landed my first software internship!”",
+        quote: "testimonials.emily.quote",
         name: "Emily",
-        role: "University of Sydney",
+        role: "testimonials.emily.role",
     },
     {
         img: jasonImg,
-        quote: "“The AI mock interviews were just like the real thing.”",
+        quote: "testimonials.jason.quote",
         name: "Jason",
-        role: "UNSW Graduate",
+        role: "testimonials.jason.role",
     },
 ];
 
@@ -98,10 +99,11 @@ const AuthorRole = styled.p`
 `;
 
 const Testimonials = () => {
+    const t = useT();
     return (
         <Section>
             <TestimonialsContainer>
-                <Title>Trusted by Students Worldwide</Title>
+                <Title>{t("testimonials.title")}</Title>
                 <Grid>
                     {TESTIMONIALS.map((testimonial) => (
                         <Card key={testimonial.name}>
@@ -110,10 +112,10 @@ const Testimonials = () => {
                                 alt={testimonial.name}
                             />
                             <Content>
-                                <Quote>{testimonial.quote}</Quote>
+                                <Quote>{t(testimonial.quote)}</Quote>
                                 <Author>
                                     <AuthorName>{testimonial.name}</AuthorName>
-                                    <AuthorRole>{testimonial.role}</AuthorRole>
+                                    <AuthorRole>{t(testimonial.role)}</AuthorRole>
                                 </Author>
                             </Content>
                         </Card>

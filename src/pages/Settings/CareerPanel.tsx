@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { FormEvent, useState } from "react";
 import SelectField from "../../components/SelectField";
 import TextField from "../../components/TextField";
@@ -18,6 +19,7 @@ import { validateGoal } from "../../utils/validators";
 import { LIMITS } from "../../utils/limits";
 
 const CareerPanel = () => {
+    const t = useT();
     const { user, updateUser } = useAuth();
     const showToast = useToast();
 
@@ -48,14 +50,14 @@ const CareerPanel = () => {
                 ...(goal.trim() ? { goal: goal.trim() } : {}),
             });
             updateUser(updated);
-            showToast("Career settings saved");
+            showToast(tr("career.saved"));
         } catch (err) {
             if (err instanceof ApiError) {
                 setBanner(
                     err.isNetworkError ? `\u{1F50C} ${err.message}` : err.message
                 );
             } else {
-                setBanner("Something went wrong. Please try again.");
+                setBanner(tr("common.genericError"));
             }
         } finally {
             setSaving(false);
@@ -64,12 +66,12 @@ const CareerPanel = () => {
 
     return (
         <section>
-            <PanelTitle>Career &amp; Learning</PanelTitle>
+            <PanelTitle>{t("career.title")}</PanelTitle>
             {banner && <AlertBanner>{banner}</AlertBanner>}
             <PanelForm onSubmit={handleSubmit} noValidate>
                 <SelectField
                     id="settings-role"
-                    label="Your Role"
+                    label={t("field.yourRole")}
                     options={ROLE_OPTIONS}
                     radius={settingsInputRadius}
                     value={role}
@@ -77,7 +79,7 @@ const CareerPanel = () => {
                 />
                 <SelectField
                     id="settings-field"
-                    label="Your Field"
+                    label={t("field.yourField")}
                     options={FIELD_OPTIONS}
                     radius={settingsInputRadius}
                     value={field}
@@ -86,15 +88,15 @@ const CareerPanel = () => {
                 <TextField
                     id="settings-goal"
                     name="goal"
-                    label="Your Goal"
-                    placeholder="What are you working towards?"
+                    label={t("field.yourGoal")}
+                    placeholder={t("field.goalPlaceholder")}
                     radius={settingsInputRadius}
                     maxLength={LIMITS.GOAL}
                     value={goal}
                     onChange={(e) => setGoal(e.target.value)}
                 />
                 <SaveButton type="submit" disabled={saving}>
-                    {saving ? "Saving..." : "Save Career Settings"}
+                    {saving ? t("common.saving") : t("career.save")}
                 </SaveButton>
             </PanelForm>
         </section>

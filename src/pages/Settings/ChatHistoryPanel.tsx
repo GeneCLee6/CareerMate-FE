@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import Modal from "../../components/Modal";
@@ -91,7 +92,13 @@ const BannerSlot = styled.div`
  * ever opens the most recent conversation — everything older is invisible
  * there, so this is the only place those conversations can be reached at all.
  */
+const conversationCount = (count: number) =>
+    tr(count === 1 ? "history.conversations.one" : "history.conversations.other", { count });
+const messageCount = (count: number) =>
+    tr(count === 1 ? "history.messages.one" : "history.messages.other", { count });
+
 const ChatHistoryPanel = () => {
+    const t = useT();
     const [conversations, setConversations] = useState<Conversation[] | null>(
         null
     );
@@ -126,18 +133,17 @@ const ChatHistoryPanel = () => {
             // Say what actually happened rather than "done".
             showToast(
                 removed.conversations === 0
-                    ? "There was nothing to delete"
-                    : `Deleted ${removed.conversations} conversation${
-                          removed.conversations === 1 ? "" : "s"
-                      } and ${removed.messages} message${
-                          removed.messages === 1 ? "" : "s"
-                      }`
+                    ? tr("history.nothing")
+                    : tr("history.deleted", {
+                          conversations: conversationCount(removed.conversations),
+                          messages: messageCount(removed.messages),
+                      })
             );
         } catch (err) {
             setError(
                 err instanceof ApiError
                     ? err.message
-                    : "Could not delete your history. Please try again."
+                    : tr("history.failed")
             );
             setConfirming(false);
         } finally {
@@ -149,7 +155,7 @@ const ChatHistoryPanel = () => {
 
     return (
         <section aria-labelledby="chat-history-heading">
-            <h2 id="chat-history-heading">Chat History</h2>
+            <h2 id="chat-history-heading">{t("history.title")}</h2>
 
             {error && (
                 <BannerSlot>
@@ -159,15 +165,13 @@ const ChatHistoryPanel = () => {
 
             <Explanation>
                 {conversations === null ? (
-                    "Counting your conversations…"
+                    t("history.counting")
                 ) : count === 0 ? (
-                    "You have no saved conversations."
+                    t("history.none")
                 ) : (
                     <>
-                        You have <Count>{count}</Count> saved conversation
-                        {count === 1 ? "" : "s"}. The assistant only opens your
-                        most recent one, so deleting here is the only way to
-                        remove the older ones. This cannot be undone.
+                        {t("history.havePrefix")} <Count>{count}</Count>{" "}
+                        {t(count === 1 ? "history.haveSuffix.one" : "history.haveSuffix.other")}
                     </>
                 )}
             </Explanation>
@@ -177,7 +181,7 @@ const ChatHistoryPanel = () => {
                 onClick={() => setConfirming(true)}
                 disabled={count === 0 || deleting}
             >
-                Delete all chat history
+                {t("history.deleteAll")}
             </DangerButton>
 
             {confirming && (
@@ -186,12 +190,10 @@ const ChatHistoryPanel = () => {
                     labelledBy="confirm-delete-history"
                 >
                     <ModalTitle id="confirm-delete-history">
-                        Delete all chat history?
+                        {t("history.confirmTitle")}
                     </ModalTitle>
                     <ModalText>
-                        This removes {count} conversation
-                        {count === 1 ? "" : "s"} and everything in them,
-                        permanently. Your resumes and profile are not affected.
+                        {t("history.confirmBody", { conversations: conversationCount(count) })}
                     </ModalText>
                     <ModalActions>
                         <CancelButton
@@ -199,14 +201,14 @@ const ChatHistoryPanel = () => {
                             onClick={() => setConfirming(false)}
                             disabled={deleting}
                         >
-                            Cancel
+                            {t("common.cancel")}
                         </CancelButton>
                         <DangerButton
                             type="button"
                             onClick={handleDelete}
                             disabled={deleting}
                         >
-                            {deleting ? "Deleting…" : "Delete everything"}
+                            {deleting ? t("common.deleting") : t("history.deleteEverything")}
                         </DangerButton>
                     </ModalActions>
                 </Modal>

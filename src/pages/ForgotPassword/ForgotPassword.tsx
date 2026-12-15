@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { FormEvent, ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
@@ -132,6 +133,7 @@ const GoToLogin = styled(Link)`
 type Step = "email" | "code" | "password" | "done";
 
 const ForgotPassword = () => {
+    const t = useT();
     const [step, setStep] = useState<Step>("email");
     const [email, setEmail] = useState("");
     const [code, setCode] = useState("");
@@ -151,7 +153,7 @@ const ForgotPassword = () => {
                 err.isNetworkError ? `\u{1F50C} ${err.message}` : err.message
             );
         } else {
-            setBanner("Something went wrong. Please try again.");
+            setBanner(tr("common.genericError"));
         }
     }
 
@@ -184,7 +186,7 @@ const ForgotPassword = () => {
         e.preventDefault();
 
         if (code.length !== CODE_LENGTH) {
-            setBanner(`Please enter the ${CODE_LENGTH}-digit code.`);
+            setBanner(tr("otp.enterCode", { length: CODE_LENGTH }));
             setInvalidFields(["code"]);
             return;
         }
@@ -228,7 +230,7 @@ const ForgotPassword = () => {
             return;
         }
         if (password !== confirmPassword) {
-            setBanner("Passwords do not match.");
+            setBanner(tr("password.mismatch"));
             setInvalidFields(["confirmPassword"]);
             return;
         }
@@ -272,7 +274,7 @@ const ForgotPassword = () => {
                 step === "done" ? undefined : (
                     <BackButton type="button" onClick={back}>
                         <Icon icon={ArrowLeft} size="md" />
-                        Back
+                        {t("common.back")}
                     </BackButton>
                 )
             }
@@ -283,9 +285,9 @@ const ForgotPassword = () => {
 
     if (step === "done") {
         return shell(
-            <SuccessMessage message="🎉 Reset password successful!">
+            <SuccessMessage message={t("forgot.done")}>
                 <GoToLogin to="/login">
-                    Go to login
+                    {t("common.goToLogin")}
                     <Icon icon={ArrowRight} size="lg" />
                 </GoToLogin>
             </SuccessMessage>
@@ -298,9 +300,9 @@ const ForgotPassword = () => {
                 <IconBadge>
                     <Icon icon={Mail} size="xl" />
                 </IconBadge>
-                <Title>Check your email</Title>
+                <Title>{t("forgot.checkEmail")}</Title>
                 <Subtitle>
-                    Input the code that was sent to {maskEmail(email.trim())}
+                    {t("otp.sentTo", { email: maskEmail(email.trim()) })}
                 </Subtitle>
                 {bannerSlot}
                 <Form onSubmit={handleVerifyCode} noValidate>
@@ -312,16 +314,16 @@ const ForgotPassword = () => {
                         disabled={submitting}
                     />
                     <GradientButton type="submit" disabled={submitting}>
-                        {submitting ? "Checking..." : "Next"}
+                        {submitting ? t("common.checking") : t("common.next")}
                     </GradientButton>
                     <Footer>
-                        Didn&apos;t get any code?{" "}
+                        {t("otp.noCode")}{" "}
                         <LinkButton
                             type="button"
                             onClick={handleResend}
                             disabled={submitting}
                         >
-                            Click to resend
+                            {t("forgot.resend")}
                         </LinkButton>
                     </Footer>
                 </Form>
@@ -335,20 +337,19 @@ const ForgotPassword = () => {
                 <IconBadge>
                     <Icon icon={Lock} size="xl" />
                 </IconBadge>
-                <Title>Set a new password</Title>
+                <Title>{t("forgot.newTitle")}</Title>
                 <Subtitle>
-                    Your new password must be different from previously used
-                    passwords.
+                    {t("forgot.newHint1")}
                     <br />
-                    At least 8 characters, include letters and numbers
+                    {t("password.rule")}
                 </Subtitle>
                 {bannerSlot}
                 <Form onSubmit={handleResetPassword} noValidate>
                     <PasswordField
                         id="new-password"
                         name="newPassword"
-                        label="Password"
-                        placeholder="Create a password"
+                        label={t("field.password")}
+                        placeholder={t("field.createPassword")}
                         autoComplete="new-password"
                         value={password}
                         invalid={invalidFields.includes("password")}
@@ -357,15 +358,15 @@ const ForgotPassword = () => {
                     <PasswordField
                         id="confirm-password"
                         name="confirmPassword"
-                        label="Confirm Password"
-                        placeholder="Confirm password"
+                        label={t("field.confirmPassword")}
+                        placeholder={t("field.confirmPasswordPlaceholder")}
                         autoComplete="new-password"
                         value={confirmPassword}
                         invalid={invalidFields.includes("confirmPassword")}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                     />
                     <GradientButton type="submit" disabled={submitting}>
-                        {submitting ? "Resetting..." : "Reset password"}
+                        {submitting ? t("forgot.resetting") : t("forgot.reset")}
                     </GradientButton>
                 </Form>
             </>
@@ -377,10 +378,9 @@ const ForgotPassword = () => {
             <IconBadge>
                 <Icon icon={KeyRound} size="xl" />
             </IconBadge>
-            <Title>Forgot your password?</Title>
+            <Title>{t("forgot.title")}</Title>
             <Subtitle>
-                Fill in your email and we&apos;ll send you a link to reset your
-                password.
+                {t("forgot.subtitle")}
             </Subtitle>
             {bannerSlot}
             <Form onSubmit={handleSendCode} noValidate>
@@ -388,15 +388,15 @@ const ForgotPassword = () => {
                     id="reset-email"
                     name="email"
                     type="email"
-                    label="Email"
-                    placeholder="Your email"
+                    label={t("field.email")}
+                    placeholder={t("field.emailPlaceholder")}
                     autoComplete="email"
                     value={email}
                     invalid={invalidFields.includes("email")}
                     onChange={(e) => setEmail(e.target.value)}
                 />
                 <GradientButton type="submit" disabled={submitting}>
-                    {submitting ? "Sending..." : "Send"}
+                    {submitting ? t("contact.sendingShort") : t("forgot.send")}
                 </GradientButton>
             </Form>
         </>

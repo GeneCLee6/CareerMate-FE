@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/i18n";
 import styled from "styled-components";
 import { Section, SectionContainer } from "../../../components/Section";
 import { landingLayout } from "../../../styles/tokens";
@@ -55,22 +56,23 @@ const ChatInterfaceImage = styled.img`
 `;
 
 const AIAction = () => {
+    const t = useT();
     return (
         <Section id="demo">
             <ActionContainer>
                 <Left>
-                    <Title>See CareerMate AI in Action</Title>
+                    <Title>{t("action.title")}</Title>
                     <Background>
                         <BackgroundImage
                             src={actionLeftBgImg}
-                            alt="AI Action Background"
+                            alt={t("action.bgAlt")}
                         />
                     </Background>
                 </Left>
                 <Right>
                     <ChatInterfaceImage
                         src={chatInterfaceImg}
-                        alt="AI Assistant Chat"
+                        alt={t("action.chatAlt")}
                     />
                 </Right>
             </ActionContainer>

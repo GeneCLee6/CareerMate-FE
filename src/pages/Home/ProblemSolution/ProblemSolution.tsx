@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/i18n";
 import styled from "styled-components";
 import { Section, SectionContainer } from "../../../components/Section";
 import {
@@ -9,11 +10,7 @@ import rocketIconImg from "../../../assets/rocket-icon.png";
 import { ArrowUpRight } from "lucide-react";
 import Icon from "../../../components/Icon";
 
-const PROBLEMS: string[] = [
-    "Your resume keeps getting ignored.",
-    "You don’t know what interviewers expect.",
-    "You’re unsure how to plan your career.",
-];
+const PROBLEMS = ["problem.1", "problem.2", "problem.3"] as const;
 
 const ProblemSolutionContainer = styled(SectionContainer)`
     max-width: ${landingLayout.contentMaxWidthNarrow};
@@ -121,15 +118,16 @@ const RocketIcon = styled.img`
 `;
 
 const ProblemSolution = () => {
+    const t = useT();
     return (
         <Section>
-            <Title>Still Struggling with Job Applications?</Title>
+            <Title>{t("problem.title")}</Title>
             <ProblemSolutionContainer>
                 <ProblemSide>
                     <ProblemList>
                         {PROBLEMS.map((problem) => (
                             <ProblemItem key={problem}>
-                                <ProblemText>{problem}</ProblemText>
+                                <ProblemText>{t(problem)}</ProblemText>
                                 <ProblemIcon>
                                     <Icon icon={ArrowUpRight} size="xxl" color="white" />
                                 </ProblemIcon>
@@ -142,11 +140,10 @@ const ProblemSolution = () => {
                     <SolutionCard>
                         <SolutionContent>
                             <SolutionText>
-                                CareerMate AI helps you fix all of that —
-                                smartly.
+                                {t("problem.solution")}
                             </SolutionText>
                         </SolutionContent>
-                        <RocketIcon src={rocketIconImg} alt="Rocket" />
+                        <RocketIcon src={rocketIconImg} alt={t("problem.rocketAlt")} />
                     </SolutionCard>
                 </SolutionSide>
             </ProblemSolutionContainer>

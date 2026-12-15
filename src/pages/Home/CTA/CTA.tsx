@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/i18n";
 import { Link as RouterLink } from "react-router-dom";
 import styled from "styled-components";
 import { useAuth } from "../../../context/AuthContext";
@@ -71,19 +72,20 @@ const CTA = () => {
     // is deliberately unchanged: the landing page must look identical in both
     // states (RULES.md §7), and only where the button goes is wrong.
     const startTo = isAuthenticated ? "/app" : "/register";
+    const t = useT();
 
     return (
         <Container>
             <CTAContainer>
                 <Card>
-                    <Title>Ready to level up your career?</Title>
+                    <Title>{t("cta.title")}</Title>
                     <Subtitle>
-                        Start your AI-powered journey today.
+                        {t("cta.line1")}
                         <br />
-                        It’s free, smart, and made for you.
+                        {t("cta.line2")}
                     </Subtitle>
                 </Card>
-                <Button to={startTo}>Start Practingcing for Free</Button>
+                <Button to={startTo}>{t("cta.button")}</Button>
             </CTAContainer>
         </Container>
     );

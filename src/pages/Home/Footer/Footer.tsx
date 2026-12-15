@@ -1,3 +1,4 @@
+import { MessageKey, useT } from "../../../i18n/i18n";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import styled, { css } from "styled-components";
 import { landingColors, landingLayout } from "../../../styles/tokens";
@@ -14,9 +15,9 @@ interface FooterLinkItem {
 }
 
 const FOOTER_LINKS: FooterLinkItem[] = [
-    { href: "/terms", label: "Terms" },
-    { href: "/privacy", label: "Privacy" },
-    { href: "#contact", label: "Contact", section: "contact" },
+    { href: "/terms", label: "footer.terms" },
+    { href: "/privacy", label: "footer.privacy" },
+    { href: "#contact", label: "footer.contact", section: "contact" },
     {
         href: "https://jracademy.com.au",
         label: "JR Academy",
@@ -104,15 +105,18 @@ const RoutedLink = styled(RouterLink)`
 
 const Footer = () => {
     const { pathname } = useLocation();
+    const t = useT();
+    // Proper names (JR Academy) are not message keys and show as written
+    const label = (text: string) => (text.includes(".") ? t(text as MessageKey) : text);
     return (
         <Container>
             <FooterContainer>
                 <Left>
                     <Logo>
-                        <LogoIcon src={logoIcon} alt="CareerMate AI Logo" />
+                        <LogoIcon src={logoIcon} alt={t("brand.logoAlt")} />
                         <LogoText src={logoText} alt="CareerMate AI" />
                     </Logo>
-                    <Copyright>© 2026 CareerMate AI by JR Academy</Copyright>
+                    <Copyright>{t("footer.copyright")}</Copyright>
                 </Left>
                 <Links>
                     {FOOTER_LINKS.map((link) =>
@@ -121,11 +125,11 @@ const Footer = () => {
                                 key={link.label}
                                 href={sectionAnchor(pathname, link.section)}
                             >
-                                {link.label}
+                                {label(link.label)}
                             </Link>
                         ) : link.href.startsWith("/") ? (
                             <RoutedLink key={link.label} to={link.href}>
-                                {link.label}
+                                {label(link.label)}
                             </RoutedLink>
                         ) : (
                             <Link
@@ -138,7 +142,7 @@ const Footer = () => {
                                       }
                                     : {})}
                             >
-                                {link.label}
+                                {label(link.label)}
                             </Link>
                         )
                     )}

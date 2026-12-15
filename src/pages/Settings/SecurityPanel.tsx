@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { FormEvent, useState } from "react";
 import TextField from "../../components/TextField";
 import PasswordField from "../../components/PasswordField";
@@ -19,6 +20,7 @@ import {
 } from "./settingsStyles";
 
 const SecurityPanel = () => {
+    const t = useT();
     const { user } = useAuth();
     const showToast = useToast();
 
@@ -33,7 +35,7 @@ const SecurityPanel = () => {
         e.preventDefault();
 
         if (!currentPassword) {
-            setBanner("Please enter your current password.");
+            setBanner(tr("security.enterCurrent"));
             setInvalidFields(["currentPassword"]);
             return;
         }
@@ -46,7 +48,7 @@ const SecurityPanel = () => {
         }
 
         if (newPassword !== confirmPassword) {
-            setBanner("Passwords do not match.");
+            setBanner(tr("password.mismatch"));
             setInvalidFields(["confirmPassword"]);
             return;
         }
@@ -57,21 +59,21 @@ const SecurityPanel = () => {
 
         try {
             await updatePassword({ currentPassword, newPassword });
-            showToast("Password updated");
+            showToast(tr("security.updated"));
             setCurrentPassword("");
             setNewPassword("");
             setConfirmPassword("");
         } catch (err) {
             if (err instanceof ApiError && err.status === 401) {
                 // The server returns 401 when the current password is wrong.
-                setBanner("Your current password is incorrect.");
+                setBanner(tr("security.wrongCurrent"));
                 setInvalidFields(["currentPassword"]);
             } else if (err instanceof ApiError) {
                 setBanner(
                     err.isNetworkError ? `\u{1F50C} ${err.message}` : err.message
                 );
             } else {
-                setBanner("Something went wrong. Please try again.");
+                setBanner(tr("common.genericError"));
             }
         } finally {
             setSaving(false);
@@ -80,23 +82,22 @@ const SecurityPanel = () => {
 
     return (
         <section>
-            <PanelTitle>Account &amp; Security</PanelTitle>
+            <PanelTitle>{t("security.title")}</PanelTitle>
             <PanelForm onSubmit={handleSubmit} noValidate>
                 <TextField
                     id="settings-email"
-                    label="Login Email"
+                    label={t("field.loginEmail")}
                     radius={settingsInputRadius}
                     value={user?.email ?? ""}
                     readOnly
                     disabled
                 />
                 <Hint>
-                    Your login email cannot be changed here. Contact support if
-                    needed.
+                    {t("security.emailHint")}
                 </Hint>
 
                 <SubheadRow>
-                    <Subhead>Change Password</Subhead>
+                    <Subhead>{t("security.change")}</Subhead>
                     <Divider />
                 </SubheadRow>
 
@@ -105,8 +106,8 @@ const SecurityPanel = () => {
                 <PasswordField
                     id="current-password"
                     name="currentPassword"
-                    label="Current Password"
-                    placeholder="Enter your current password"
+                    label={t("field.currentPassword")}
+                    placeholder={t("field.currentPasswordPlaceholder")}
                     autoComplete="current-password"
                     radius={settingsInputRadius}
                     value={currentPassword}
@@ -116,8 +117,8 @@ const SecurityPanel = () => {
                 <PasswordField
                     id="new-password"
                     name="newPassword"
-                    label="New Password"
-                    placeholder="At least 8 characters, letters and numbers"
+                    label={t("field.newPassword")}
+                    placeholder={t("field.newPasswordPlaceholder")}
                     autoComplete="new-password"
                     radius={settingsInputRadius}
                     value={newPassword}
@@ -127,8 +128,8 @@ const SecurityPanel = () => {
                 <PasswordField
                     id="confirm-new-password"
                     name="confirmPassword"
-                    label="Confirm New Password"
-                    placeholder="Re-enter new password"
+                    label={t("field.confirmNewPassword")}
+                    placeholder={t("field.confirmNewPasswordPlaceholder")}
                     autoComplete="new-password"
                     radius={settingsInputRadius}
                     value={confirmPassword}
@@ -137,7 +138,7 @@ const SecurityPanel = () => {
                 />
 
                 <SaveButton type="submit" disabled={saving}>
-                    {saving ? "Updating..." : "Update Password"}
+                    {saving ? t("security.updating") : t("security.update")}
                 </SaveButton>
             </PanelForm>
         </section>

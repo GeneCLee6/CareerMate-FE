@@ -1,7 +1,9 @@
+import { tr, useT } from "../../i18n/i18n";
 import { FormEvent, Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import GradientButton from "../../components/GradientButton";
+import LanguageSwitch from "../../components/LanguageSwitch";
 import SelectField from "../../components/SelectField";
 import AlertBanner from "../../components/AlertBanner";
 import ArrowIcon from "../../components/ArrowIcon";
@@ -45,6 +47,13 @@ const Rail = styled.aside`
         justify-content: flex-start;
         gap: 32px;
     }
+`;
+
+const RailTop = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 `;
 
 const Logo = styled(Link)`
@@ -212,6 +221,7 @@ const BannerSlot = styled.div`
 `;
 
 const Onboarding = () => {
+    const t = useT();
     const [stepIndex, setStepIndex] = useState(0);
     const [role, setRole] = useState("");
     const [field, setField] = useState("");
@@ -226,7 +236,7 @@ const Onboarding = () => {
         e.preventDefault();
 
         if (!role || !field || !goal) {
-            setBanner("Please complete every field before continuing.");
+            setBanner(tr("onboarding.incomplete"));
             return;
         }
 
@@ -249,7 +259,7 @@ const Onboarding = () => {
                     err.isNetworkError ? `\u{1F50C} ${err.message}` : err.message
                 );
             } else {
-                setBanner("Something went wrong. Please try again.");
+                setBanner(tr("common.genericError"));
             }
         } finally {
             setSaving(false);
@@ -259,10 +269,13 @@ const Onboarding = () => {
     return (
         <Page>
             <Rail>
-                <Logo to="/" aria-label="CareerMate AI home">
-                    <LogoIcon src={logoIcon} alt="" />
-                    <LogoText src={logoText} alt="CareerMate AI" />
-                </Logo>
+                <RailTop>
+                    <Logo to="/" aria-label={t("brand.home")}>
+                        <LogoIcon src={logoIcon} alt="" />
+                        <LogoText src={logoText} alt="CareerMate AI" />
+                    </Logo>
+                    <LanguageSwitch />
+                </RailTop>
                 <Steps>
                     {ONBOARDING_STEPS.map((label, index) => (
                         <Fragment key={label}>
@@ -276,7 +289,7 @@ const Onboarding = () => {
                                     {index + 1}
                                 </Bullet>
                                 <StepLabel $active={index <= stepIndex}>
-                                    {label}
+                                    {t(label)}
                                 </StepLabel>
                             </StepRow>
                         </Fragment>
@@ -287,15 +300,15 @@ const Onboarding = () => {
             <Main>
                 {stepIndex === 0 && (
                     <Centered>
-                        <Title>Welcome to CareerMate AI !</Title>
+                        <Title>{t("onboarding.title")}</Title>
                         <Subtitle>
-                            Let AI guide your job preparation and growth.
+                            {t("onboarding.subtitle")}
                         </Subtitle>
                         <InlineButton
                             type="button"
                             onClick={() => setStepIndex(1)}
                         >
-                            Start Setup
+                            {t("onboarding.start")}
                             <ArrowIcon size="lg" />
                         </InlineButton>
                     </Centered>
@@ -303,7 +316,7 @@ const Onboarding = () => {
 
                 {stepIndex === 1 && (
                     <Centered>
-                        <FormTitle>Basic Information</FormTitle>
+                        <FormTitle>{t("onboarding.step.basic")}</FormTitle>
                         {banner && (
                             <BannerSlot>
                                 <AlertBanner>{banner}</AlertBanner>
@@ -312,21 +325,21 @@ const Onboarding = () => {
                         <Form onSubmit={handleSubmitBasics} noValidate>
                             <SelectField
                                 id="role"
-                                label="Your Role"
+                                label={t("field.yourRole")}
                                 options={ROLE_OPTIONS}
                                 value={role}
                                 onChange={(e) => setRole(e.target.value)}
                             />
                             <SelectField
                                 id="field"
-                                label="Your Field"
+                                label={t("field.yourField")}
                                 options={FIELD_OPTIONS}
                                 value={field}
                                 onChange={(e) => setField(e.target.value)}
                             />
                             <SelectField
                                 id="goal"
-                                label="Your Goal"
+                                label={t("field.yourGoal")}
                                 options={GOAL_OPTIONS}
                                 value={goal}
                                 onChange={(e) => setGoal(e.target.value)}
@@ -337,10 +350,10 @@ const Onboarding = () => {
                                     onClick={() => setStepIndex(0)}
                                 >
                                     <Icon icon={ArrowLeft} size="md" />
-                                    Back
+                                    {t("common.back")}
                                 </BackButton>
                                 <NextButton type="submit" disabled={saving}>
-                                    {saving ? "Saving..." : "Next"}
+                                    {saving ? t("common.saving") : t("common.next")}
                                     <ArrowIcon size="md" />
                                 </NextButton>
                             </Actions>
@@ -350,15 +363,15 @@ const Onboarding = () => {
 
                 {stepIndex === 2 && (
                     <Centered>
-                        <Title>Setup Complete !</Title>
+                        <Title>{t("onboarding.doneTitle")}</Title>
                         <Subtitle>
-                            You&apos;re all set to start your AI career journey.
+                            {t("onboarding.doneSubtitle")}
                         </Subtitle>
                         <InlineButton
                             type="button"
                             onClick={() => navigate("/app", { replace: true })}
                         >
-                            Go to Dashboard
+                            {t("onboarding.dashboard")}
                             <ArrowIcon size="lg" />
                         </InlineButton>
                     </Centered>

@@ -1,3 +1,4 @@
+import { useLanguage, useT } from "../../i18n/i18n";
 import { ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
@@ -349,6 +350,8 @@ const LegalLayout = ({
     sections,
     contactEmail,
 }: LegalLayoutProps) => {
+    const t = useT();
+    const [language] = useLanguage();
     const [activeId, setActiveId] = useState(sections[0]?.id ?? "");
 
     // Highlights the section being read.
@@ -394,13 +397,16 @@ const LegalLayout = ({
                         <Eyebrow>{eyebrow}</Eyebrow>
                         <Title>{title}</Title>
                         <Summary>{summary}</Summary>
-                        <Updated>Last updated {updated}</Updated>
+                        <Updated>{t("legal.updated", { date: updated })}</Updated>
+                        {language !== "en" && (
+                            <Updated lang={language}>{t("legal.englishOnly")}</Updated>
+                        )}
                     </MastheadInner>
                 </Masthead>
 
                 <Layout>
-                    <Contents aria-label="On this page">
-                        <ContentsTitle>On this page</ContentsTitle>
+                    <Contents aria-label={t("legal.contents")}>
+                        <ContentsTitle>{t("legal.contents")}</ContentsTitle>
                         <ContentsList>
                             {sections.map((section) => (
                                 <ContentsItem key={section.id}>
@@ -434,17 +440,16 @@ const LegalLayout = ({
                         ))}
 
                         <ContactCard>
-                            <h3>Questions about this page?</h3>
+                            <h3>{t("legal.questions")}</h3>
                             <p>
-                                CareerMate AI is a student project, and the
-                                person who built it reads this inbox.
+                                {t("legal.studentProject")}
                             </p>
                             <ContactActions>
                                 <PrimaryAction href={`mailto:${contactEmail}`}>
-                                    Email {contactEmail}
+                                    {t("legal.email", { email: contactEmail })}
                                 </PrimaryAction>
                                 <SecondaryAction to="/">
-                                    Back to CareerMate AI
+                                    {t("legal.back")}
                                 </SecondaryAction>
                             </ContactActions>
                         </ContactCard>
