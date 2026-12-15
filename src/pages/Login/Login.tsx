@@ -76,6 +76,7 @@ const Footer = styled.p`
 `;
 
 const TextLink = styled(Link)`
+    font-size: 14px;
     color: ${colors.link};
     text-decoration: none;
     font-weight: 500;

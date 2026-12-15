@@ -109,9 +109,10 @@ design (x = 144).
 
 ## 5. The auth illustration
 
-`src/assets/auth-panel.png` (720 × 836 at 1x) — a single exported panel
-containing the wave background, the SUBSCRIBE tag, the testimonial card and
-two glass cards.
+`src/assets/auth-panel.png` (680 × 836 at 1x) — a single exported panel
+containing the wave background and two glass cards. The export's SUBSCRIBE
+tag and its testimonial card (which still read "Username") were painted out,
+and the transparent strip the card overhung was cropped away.
 
 **It must be scaled proportionally:**
 

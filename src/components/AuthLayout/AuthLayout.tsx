@@ -84,8 +84,8 @@ const Panel = styled.aside`
 `;
 
 /**
- * The exported artwork already carries its rounded corners and the testimonial
- * card that overhangs to the left, so it is scaled whole rather than cropped.
+ * The exported artwork already carries its rounded corners and the glass
+ * cards, so it is scaled whole rather than cropped.
  *
  * Both dimensions are auto and bounded by max-*: setting one to 100% and
  * letting the other be clamped by a max distorts the image, because the clamp
