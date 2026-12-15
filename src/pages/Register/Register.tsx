@@ -23,7 +23,7 @@ import { colors, gradient } from "../../styles/tokens";
 const Title = styled.h1`
     margin: 0 0 8px;
     font-size: 40px;
-    font-weight: 900;
+    font-weight: 400;
     line-height: 1.2;
     color: ${colors.text};
 `;
