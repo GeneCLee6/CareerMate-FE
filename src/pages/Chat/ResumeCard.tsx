@@ -1,3 +1,4 @@
+import { MessageKey, useT } from "../../i18n/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import styled from "styled-components";
 import {
@@ -149,11 +150,11 @@ const MenuItem = styled.button<{ $danger?: boolean }>`
  * cannot read otherwise looks exactly like one it can, and the user only
  * finds out when the advice ignores it.
  */
-const STATUS: Record<ResumeTextStatus, { text: string; tone: Tone; icon: LucideIcon }> = {
-    ok: { text: "Read by the assistant", tone: "ok", icon: CircleCheck },
-    empty: { text: "No text — scanned PDF?", tone: "warn", icon: CircleAlert },
-    failed: { text: "Couldn't be read", tone: "warn", icon: CircleAlert },
-    pending: { text: "Read when you next ask", tone: "muted", icon: Clock },
+const STATUS: Record<ResumeTextStatus, { text: MessageKey; tone: Tone; icon: LucideIcon }> = {
+    ok: { text: "resume.status.ok", tone: "ok", icon: CircleCheck },
+    empty: { text: "resume.status.empty", tone: "warn", icon: CircleAlert },
+    failed: { text: "resume.status.failed", tone: "warn", icon: CircleAlert },
+    pending: { text: "resume.status.pending", tone: "muted", icon: Clock },
 };
 
 export interface ResumeCardProps {
@@ -164,6 +165,7 @@ export interface ResumeCardProps {
 }
 
 const ResumeCard = ({ resume, onDownload, onRequestDelete }: ResumeCardProps) => {
+    const t = useT();
     const [menuOpen, setMenuOpen] = useState(false);
     const cardRef = useRef<HTMLLIElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -204,15 +206,15 @@ const ResumeCard = ({ resume, onDownload, onRequestDelete }: ResumeCardProps) =>
             </FileBadge>
             <Text>
                 <FileName title={resume.fileName}>{resume.fileName}</FileName>
-                <Status $tone={status.tone} title={status.text}>
+                <Status $tone={status.tone} title={t(status.text)}>
                     <Icon icon={status.icon} size="xs" />
-                    <span>{status.text}</span>
+                    <span>{t(status.text)}</span>
                 </Status>
             </Text>
             <MenuButton
                 ref={buttonRef}
                 type="button"
-                aria-label={`Actions for ${resume.fileName}`}
+                aria-label={t("resume.actions", { name: resume.fileName })}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-controls={menuOpen ? menuId : undefined}
@@ -228,7 +230,7 @@ const ResumeCard = ({ resume, onDownload, onRequestDelete }: ResumeCardProps) =>
                         onClick={() => choose(() => onDownload(resume))}
                     >
                         <Icon icon={Download} size="md" />
-                        Download
+                        {t("resume.download")}
                     </MenuItem>
                     <MenuItem
                         type="button"
@@ -237,7 +239,7 @@ const ResumeCard = ({ resume, onDownload, onRequestDelete }: ResumeCardProps) =>
                         onClick={() => choose(() => onRequestDelete(resume))}
                     >
                         <Icon icon={Trash2} size="md" />
-                        Delete
+                        {t("common.delete")}
                     </MenuItem>
                 </Menu>
             )}

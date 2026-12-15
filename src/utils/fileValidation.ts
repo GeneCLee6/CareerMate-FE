@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 /**
  * Client-side mirrors of the backend's upload rules
  * (CareerMate-BE/src/upload/upload.validation.js), so a file that cannot
@@ -41,15 +42,16 @@ export function validateResumeFile(file: File): string | null {
         : hasExtension(file.name, [".pdf"]);
 
     if (!typeOk) {
-        return "Please choose a PDF file.";
+        return tr("file.pdfOnly");
     }
     if (file.size === 0) {
-        return "That file is empty.";
+        return tr("file.empty");
     }
     if (file.size > MAX_RESUME_BYTES) {
-        return `That file is ${formatMb(file.size)}. The limit is ${formatMb(
-            MAX_RESUME_BYTES
-        )}.`;
+        return tr("file.tooLarge", {
+            size: formatMb(file.size),
+            limit: formatMb(MAX_RESUME_BYTES),
+        });
     }
     return null;
 }
@@ -60,15 +62,16 @@ export function validateAvatarFile(file: File): string | null {
         : hasExtension(file.name, [".jpg", ".jpeg", ".png", ".webp"]);
 
     if (!typeOk) {
-        return "Please choose a JPG, PNG or WebP image.";
+        return tr("file.imageOnly");
     }
     if (file.size === 0) {
-        return "That file is empty.";
+        return tr("file.empty");
     }
     if (file.size > MAX_AVATAR_BYTES) {
-        return `That image is ${formatMb(file.size)}. The limit is ${formatMb(
-            MAX_AVATAR_BYTES
-        )}.`;
+        return tr("file.imageTooLarge", {
+            size: formatMb(file.size),
+            limit: formatMb(MAX_AVATAR_BYTES),
+        });
     }
     return null;
 }

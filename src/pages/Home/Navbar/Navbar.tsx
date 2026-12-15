@@ -1,8 +1,10 @@
+import { useT } from "../../../i18n/i18n";
 import { Link as RouterLink } from "react-router-dom";
 import styled, { css } from "styled-components";
 import UserMenu from "../../../components/UserMenu";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
+import LanguageSwitch from "../../../components/LanguageSwitch";
 import { sectionAnchor } from "../sectionAnchor";
 import { landingColors, landingLayout } from "../../../styles/tokens";
 import logoIcon from "../../../assets/logo-icon.png";
@@ -113,26 +115,28 @@ const StartButton = styled(RouterLink)`
 const Navbar = () => {
     const { isAuthenticated } = useAuth();
     const { pathname } = useLocation();
+    const t = useT();
 
     return (
         <Container>
             <NavContainer>
                 <Logo>
-                    <LogoIcon src={logoIcon} alt="CareerMate AI Logo" />
-                    <img src={logoText} alt="CareerMate AI text" />
+                    <LogoIcon src={logoIcon} alt={t("brand.logoAlt")} />
+                    <img src={logoText} alt={t("brand.textAlt")} />
                 </Logo>
                 <Links>
-                    <Link href={sectionAnchor(pathname, "features")}>Features</Link>
-                    <Link href={sectionAnchor(pathname, "demo")}>Demo</Link>
+                    <Link href={sectionAnchor(pathname, "features")}>{t("nav.features")}</Link>
+                    <Link href={sectionAnchor(pathname, "demo")}>{t("nav.demo")}</Link>
                 </Links>
                 <Buttons>
+                    <LanguageSwitch />
                     {isAuthenticated ? (
                         <UserMenu variant="landing" />
                     ) : (
                         <>
-                            <SignInButton to="/login">Sign In</SignInButton>
+                            <SignInButton to="/login">{t("nav.signIn")}</SignInButton>
                             <StartButton to="/register">
-                                Start for Free
+                                {t("common.startFree")}
                             </StartButton>
                         </>
                     )}

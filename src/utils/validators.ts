@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 import { LIMITS } from "./limits";
 
 /**
@@ -8,33 +9,33 @@ import { LIMITS } from "./limits";
 
 /** The wording comes straight from the Zeplin error state. */
 export const PASSWORD_RULE_MESSAGE =
-    "At least 8 characters, include letters and numbers.";
+    "At least 8 characters, including letters and numbers.";
 
 export function validateEmail(email: string): string | null {
     const value = email.trim();
     if (!value) {
-        return "Email is required.";
+        return tr("validation.emailRequired");
     }
     // Mirrors zod's email check closely enough for a pre-submit hint.
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        return "Invalid email format.";
+        return tr("validation.emailInvalid");
     }
     if (value.length > LIMITS.EMAIL) {
-        return "Email address is too long.";
+        return tr("validation.emailLong");
     }
     return null;
 }
 
 export function validatePassword(password: string): string | null {
     if (!password) {
-        return "Password is required.";
+        return tr("validation.passwordRequired");
     }
     if (
         password.length < 8 ||
         !/[a-zA-Z]/.test(password) ||
         !/[0-9]/.test(password)
     ) {
-        return PASSWORD_RULE_MESSAGE;
+        return tr("validation.passwordRule");
     }
     return null;
 }
@@ -42,10 +43,10 @@ export function validatePassword(password: string): string | null {
 export function validateFullName(fullName: string): string | null {
     const value = fullName.trim();
     if (!value) {
-        return "Full name is required.";
+        return tr("validation.fullNameRequired");
     }
     if (value.length > LIMITS.FULL_NAME) {
-        return `Full name must be ${LIMITS.FULL_NAME} characters or fewer.`;
+        return tr("validation.fullNameLong", { max: LIMITS.FULL_NAME });
     }
     return null;
 }
@@ -53,7 +54,7 @@ export function validateFullName(fullName: string): string | null {
 /** Optional, so only the length is checked. */
 export function validateDisplayName(displayName: string): string | null {
     if (displayName.trim().length > LIMITS.DISPLAY_NAME) {
-        return `Display name must be ${LIMITS.DISPLAY_NAME} characters or fewer.`;
+        return tr("validation.displayNameLong", { max: LIMITS.DISPLAY_NAME });
     }
     return null;
 }
@@ -61,7 +62,7 @@ export function validateDisplayName(displayName: string): string | null {
 /** Optional, and also the length of this field in the AI system prompt. */
 export function validateGoal(goal: string): string | null {
     if (goal.trim().length > LIMITS.GOAL) {
-        return `Goal must be ${LIMITS.GOAL} characters or fewer.`;
+        return tr("validation.goalLong", { max: LIMITS.GOAL });
     }
     return null;
 }
@@ -105,7 +106,7 @@ export function validateLoginForm(
     if (email) errors.email = email;
 
     if (!values.password) {
-        errors.password = "Password is required.";
+        errors.password = tr("validation.passwordRequired");
     }
 
     return errors;

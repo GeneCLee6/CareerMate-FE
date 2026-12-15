@@ -1,3 +1,4 @@
+import { MessageKey, tr } from "../i18n/i18n";
 import { SelectOption } from "../components/SelectField";
 
 /**
@@ -45,30 +46,43 @@ interface TypedOption<T extends string> extends SelectOption {
     value: T;
 }
 
+/**
+ * An option whose label is read in the current interface language each time
+ * it is shown (a getter), so the lists stay constants every screen can share.
+ */
+function option<T extends string>(value: T, key: MessageKey): TypedOption<T> {
+    return {
+        value,
+        get label() {
+            return tr(key);
+        },
+    };
+}
+
 export const ROLE_OPTIONS: TypedOption<UserRole>[] = [
-    { value: "Student", label: "Student" },
-    { value: "Graduate", label: "Recent graduate" },
-    { value: "Bootcamp", label: "Bootcamp graduate" },
-    { value: "SelfTaught", label: "Self-taught developer" },
-    { value: "CareerChanger", label: "Changing career into tech" },
-    { value: "Professional", label: "Working professional" },
-    { value: "Other", label: "Other" },
+    option("Student", "role.Student"),
+    option("Graduate", "role.Graduate"),
+    option("Bootcamp", "role.Bootcamp"),
+    option("SelfTaught", "role.SelfTaught"),
+    option("CareerChanger", "role.CareerChanger"),
+    option("Professional", "role.Professional"),
+    option("Other", "role.Other"),
 ];
 
 export const FIELD_OPTIONS: TypedOption<UserField>[] = [
-    { value: "Frontend", label: "Frontend" },
-    { value: "Backend", label: "Backend" },
-    { value: "FullStack", label: "Full-stack" },
-    { value: "Mobile", label: "Mobile" },
-    { value: "DataScience", label: "Data Science & Analytics" },
-    { value: "MachineLearning", label: "Machine Learning / AI" },
-    { value: "DevOps", label: "DevOps & Infrastructure" },
-    { value: "Cloud", label: "Cloud Engineering" },
-    { value: "QA", label: "QA & Testing" },
-    { value: "Security", label: "Security" },
-    { value: "Design", label: "UI/UX Design" },
-    { value: "ProductManagement", label: "Product Management" },
-    { value: "Other", label: "Other" },
+    option("Frontend", "fieldOption.Frontend"),
+    option("Backend", "fieldOption.Backend"),
+    option("FullStack", "fieldOption.FullStack"),
+    option("Mobile", "fieldOption.Mobile"),
+    option("DataScience", "fieldOption.DataScience"),
+    option("MachineLearning", "fieldOption.MachineLearning"),
+    option("DevOps", "fieldOption.DevOps"),
+    option("Cloud", "fieldOption.Cloud"),
+    option("QA", "fieldOption.QA"),
+    option("Security", "fieldOption.Security"),
+    option("Design", "fieldOption.Design"),
+    option("ProductManagement", "fieldOption.ProductManagement"),
+    option("Other", "fieldOption.Other"),
 ];
 
 /** Narrows a string from a form back to the union, or undefined if unknown. */

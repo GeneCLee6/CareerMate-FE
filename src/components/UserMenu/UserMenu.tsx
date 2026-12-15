@@ -1,3 +1,4 @@
+import { useT } from "../../i18n/i18n";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
@@ -154,6 +155,7 @@ const UserMenu = ({ variant = "app" }: UserMenuProps) => {
     const [open, setOpen] = useState(false);
     const [confirmingLogout, setConfirmingLogout] = useState(false);
     const wrapperRef = useRef<HTMLDivElement>(null);
+    const t = useT();
 
     const { user, signOut } = useAuth();
     const showToast = useToast();
@@ -184,7 +186,7 @@ const UserMenu = ({ variant = "app" }: UserMenuProps) => {
     const confirmLogout = () => {
         setConfirmingLogout(false);
         signOut();
-        showToast("You've been logged out successfully");
+        showToast(t("menu.loggedOut"));
         navigate("/login", { replace: true });
     };
 
@@ -196,7 +198,7 @@ const UserMenu = ({ variant = "app" }: UserMenuProps) => {
                 onClick={() => setOpen((prev) => !prev)}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                aria-label="Account menu"
+                aria-label={t("menu.account")}
             >
                 <Avatar name={user.fullName} src={user.avatarUrl} size={34} />
                 {variant === "landing" && (
@@ -225,7 +227,7 @@ const UserMenu = ({ variant = "app" }: UserMenuProps) => {
                                 }}
                             >
                                 <Icon icon={Settings} size="lg" />
-                                Personal Settings
+                                {t("menu.settings")}
                             </Item>
                         </>
                     )}
@@ -238,7 +240,7 @@ const UserMenu = ({ variant = "app" }: UserMenuProps) => {
                         }}
                     >
                         <Icon icon={LogOut} size="lg" />
-                        Logout
+                        {t("menu.logout")}
                     </Item>
                 </Menu>
             )}
@@ -248,17 +250,17 @@ const UserMenu = ({ variant = "app" }: UserMenuProps) => {
                     onClose={() => setConfirmingLogout(false)}
                     labelledBy="logout-title"
                 >
-                    <ModalTitle id="logout-title">Log Out</ModalTitle>
-                    <ModalText>Are you sure you want to log out?</ModalText>
+                    <ModalTitle id="logout-title">{t("menu.logout")}</ModalTitle>
+                    <ModalText>{t("menu.logoutConfirm")}</ModalText>
                     <ModalActions>
                         <CancelButton
                             type="button"
                             onClick={() => setConfirmingLogout(false)}
                         >
-                            Cancel
+                            {t("common.cancel")}
                         </CancelButton>
                         <ConfirmButton type="button" onClick={confirmLogout}>
-                            Confirm
+                            {t("common.confirm")}
                         </ConfirmButton>
                     </ModalActions>
                 </Modal>

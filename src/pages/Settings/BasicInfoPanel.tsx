@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { FormEvent, useState } from "react";
 import TextField from "../../components/TextField";
 import AlertBanner from "../../components/AlertBanner";
@@ -18,6 +19,7 @@ import {
 } from "./settingsStyles";
 
 const BasicInfoPanel = () => {
+    const t = useT();
     const { user, updateUser } = useAuth();
     const showToast = useToast();
 
@@ -51,14 +53,14 @@ const BasicInfoPanel = () => {
                 goal: user?.goal,
             });
             updateUser(updated);
-            showToast("Basic info saved");
+            showToast(tr("basic.saved"));
         } catch (err) {
             if (err instanceof ApiError) {
                 setBanner(
                     err.isNetworkError ? `\u{1F50C} ${err.message}` : err.message
                 );
             } else {
-                setBanner("Something went wrong. Please try again.");
+                setBanner(tr("common.genericError"));
             }
         } finally {
             setSaving(false);
@@ -67,13 +69,13 @@ const BasicInfoPanel = () => {
 
     return (
         <section>
-            <PanelTitle>Basic Info</PanelTitle>
+            <PanelTitle>{t("basic.title")}</PanelTitle>
             {banner && <AlertBanner>{banner}</AlertBanner>}
             <PanelForm onSubmit={handleSubmit} noValidate>
                 <TextField
                     id="settings-full-name"
                     name="fullName"
-                    label="Full Name"
+                    label={t("field.fullName")}
                     radius={settingsInputRadius}
                     maxLength={LIMITS.FULL_NAME}
                     value={fullName}
@@ -83,15 +85,15 @@ const BasicInfoPanel = () => {
                 <TextField
                     id="settings-display-name"
                     name="displayName"
-                    label="Display Name (Optional)"
-                    placeholder="How your name appears in the app"
+                    label={t("field.displayName")}
+                    placeholder={t("field.displayNamePlaceholder")}
                     radius={settingsInputRadius}
                     maxLength={LIMITS.DISPLAY_NAME}
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                 />
                 <SaveButton type="submit" disabled={saving}>
-                    {saving ? "Saving..." : "Save Basic Info"}
+                    {saving ? t("common.saving") : t("basic.save")}
                 </SaveButton>
             </PanelForm>
         </section>

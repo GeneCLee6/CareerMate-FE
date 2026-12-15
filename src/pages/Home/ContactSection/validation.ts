@@ -1,3 +1,4 @@
+import { MessageKey, tr } from "../../../i18n/i18n";
 export interface ContactFormValues {
     fullName: string;
     email: string;
@@ -21,23 +22,23 @@ export const EMPTY_CONTACT_FORM: ContactFormValues = {
 interface FieldRule {
     required?: boolean;
     minLength?: number;
-    message: string;
+    message: MessageKey;
 }
 
 const RULES: Partial<Record<ContactFieldName, FieldRule>> = {
     fullName: {
         required: true,
         minLength: 2,
-        message: "Please enter your full name at least 2 characters",
+        message: "contact.err.fullName",
     },
     message: {
         required: true,
         minLength: 10,
-        message: "Please enter your message at least 10 characters",
+        message: "contact.err.message",
     },
     role: {
         required: true,
-        message: "Please select your role",
+        message: "contact.err.role",
     },
 };
 
@@ -52,11 +53,11 @@ export function validateContactField(
     const trimmed = value.trim();
 
     if (rule.required && !trimmed) {
-        return rule.message;
+        return tr(rule.message);
     }
 
     if (rule.minLength && trimmed.length < rule.minLength) {
-        return rule.message;
+        return tr(rule.message);
     }
 
     return undefined;

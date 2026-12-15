@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/i18n";
 import { Link as RouterLink } from "react-router-dom";
 import styled, { css } from "styled-components";
 import ArrowIcon from "../../../components/ArrowIcon";
@@ -116,6 +117,7 @@ const HeroDecoration = styled.img`
 
 const Hero = () => {
     const { isAuthenticated } = useAuth();
+    const t = useT();
     // Signed in, "start" means the assistant, not the sign-up form. The label
     // is deliberately unchanged: the landing page must look identical in both
     // states (RULES.md §7), and only where the button goes is wrong.
@@ -125,19 +127,19 @@ const Hero = () => {
         <Container>
             <HeroContainer>
                 <HeroContent>
-                    <Title>Your AI Career Practice Partner</Title>
+                    <Title>{t("hero.title")}</Title>
                     <Description>
-                        Get job-ready with AI — from resumes to interviews,
+                        {t("hero.line1")}
                         <br />
-                        CareerMate AI coaches you step by step.
+                        {t("hero.line2")}
                     </Description>
                     <Buttons>
                         <PrimaryButton to={startTo}>
-                            Start for Free
+                            {t("common.startFree")}
                             <ArrowIcon />
                         </PrimaryButton>
                         <SecondaryButton href="#demo">
-                            Watch Demo
+                            {t("hero.watchDemo")}
                             <ArrowIcon />
                         </SecondaryButton>
                     </Buttons>

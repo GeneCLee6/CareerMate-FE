@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/i18n";
 import { FormEvent, useCallback, useState } from "react";
 import styled from "styled-components";
 import ArrowIcon from "../../../components/ArrowIcon";
@@ -168,19 +169,20 @@ const SubmitButton = styled.button`
 `;
 
 const ROLE_OPTIONS = [
-    { value: "student", label: "Student" },
-    { value: "professional", label: "Professional" },
-    { value: "other", label: "Other" },
-];
+    { value: "student", label: "contact.role.student" },
+    { value: "professional", label: "contact.role.professional" },
+    { value: "other", label: "contact.other" },
+] as const;
 
 const FIELD_OPTIONS = [
-    { value: "software-engineering", label: "Software Engineering" },
-    { value: "data-science", label: "Data Science" },
-    { value: "cybersecurity", label: "Cybersecurity" },
-    { value: "other", label: "Other" },
-];
+    { value: "software-engineering", label: "contact.field.software" },
+    { value: "data-science", label: "contact.field.data" },
+    { value: "cybersecurity", label: "contact.field.security" },
+    { value: "other", label: "contact.other" },
+] as const;
 
 const ContactSection = () => {
+    const t = useT();
     const [values, setValues] = useState<ContactFormValues>(EMPTY_CONTACT_FORM);
     const [errors, setErrors] = useState<ContactFormErrors>({});
     const [status, setStatus] = useState<RequestStatus>("idle");
@@ -206,7 +208,7 @@ const ContactSection = () => {
 
             if (Object.keys(nextErrors).length > 0) {
                 setStatus("error");
-                setStatusMessage("Please fix the highlighted fields.");
+                setStatusMessage(t("contact.fixFields"));
                 return;
             }
 
@@ -215,18 +217,18 @@ const ContactSection = () => {
                 setStatusMessage("");
                 await sendContactMessage(values);
                 setStatus("success");
-                setStatusMessage("Thanks! Your message has been sent.");
+                setStatusMessage(t("contact.sent"));
                 setValues(EMPTY_CONTACT_FORM);
             } catch (err) {
                 setStatus("error");
                 setStatusMessage(
                     err instanceof Error
                         ? err.message
-                        : "Something went wrong. Please try again."
+                        : t("common.genericError")
                 );
             }
         },
-        [values]
+        [values, t]
     );
 
     return (
@@ -234,27 +236,25 @@ const ContactSection = () => {
             <ContactContainer>
                 <ContactInfo>
                     <Title>
-                        Get in
+                        {t("contact.title1")}
                         <br />
-                        touch with us
+                        {t("contact.title2")}
                     </Title>
                     <Description>
-                        We're here to help! Whether you have a question about
-                        our services, need assistance with your account, or want
-                        to provide feedback, our team is ready to assist you.
+                        {t("contact.description")}
                     </Description>
 
                     <Details>
                         <Detail>
-                            <DetailLabel>Email:</DetailLabel>
+                            <DetailLabel>{t("contact.email")}</DetailLabel>
                             <DetailValue>Hello@careermate.com</DetailValue>
                         </Detail>
                         <Detail>
-                            <DetailLabel>Phone:</DetailLabel>
+                            <DetailLabel>{t("contact.phone")}</DetailLabel>
                             <DetailValue>+61 123456789</DetailValue>
                         </Detail>
                         <AvailableTime>
-                            Available Monday to Friday, 9 AM - 6 PM GMT
+                            {t("contact.hours")}
                         </AvailableTime>
                     </Details>
                 </ContactInfo>
@@ -262,12 +262,12 @@ const ContactSection = () => {
                 <FormWrapper>
                     <Form id="contactForm" noValidate onSubmit={handleSubmit}>
                         <FormGroup>
-                            <Label htmlFor="fullName">Full Name</Label>
+                            <Label htmlFor="fullName">{t("field.fullName")}</Label>
                             <Input
                                 type="text"
                                 id="fullName"
                                 name="fullName"
-                                placeholder="Your full name"
+                                placeholder={t("field.fullNamePlaceholder")}
                                 value={values.fullName}
                                 onChange={(e) =>
                                     handleChange("fullName", e.target.value)
@@ -284,12 +284,12 @@ const ContactSection = () => {
                         </FormGroup>
 
                         <FormGroup>
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">{t("field.email")}</Label>
                             <Input
                                 type="text"
                                 id="email"
                                 name="email"
-                                placeholder="Your email"
+                                placeholder={t("field.emailPlaceholder")}
                                 value={values.email}
                                 onChange={(e) =>
                                     handleChange("email", e.target.value)
@@ -306,7 +306,7 @@ const ContactSection = () => {
                         </FormGroup>
 
                         <FormGroup>
-                            <Label htmlFor="role">Role</Label>
+                            <Label htmlFor="role">{t("contact.role")}</Label>
                             <Select
                                 id="role"
                                 name="role"
@@ -318,13 +318,13 @@ const ContactSection = () => {
                                     handleBlur("role", e.target.value)
                                 }
                             >
-                                <option value="">Selected</option>
+                                <option value="">{t("contact.select")}</option>
                                 {ROLE_OPTIONS.map((option) => (
                                     <option
                                         key={option.value}
                                         value={option.value}
                                     >
-                                        {option.label}
+                                        {t(option.label)}
                                     </option>
                                 ))}
                             </Select>
@@ -336,7 +336,7 @@ const ContactSection = () => {
                         </FormGroup>
 
                         <FormGroup>
-                            <Label htmlFor="field">Your Field</Label>
+                            <Label htmlFor="field">{t("field.yourField")}</Label>
                             <Select
                                 id="field"
                                 name="field"
@@ -348,13 +348,13 @@ const ContactSection = () => {
                                     handleBlur("field", e.target.value)
                                 }
                             >
-                                <option value="">Selected</option>
+                                <option value="">{t("contact.select")}</option>
                                 {FIELD_OPTIONS.map((option) => (
                                     <option
                                         key={option.value}
                                         value={option.value}
                                     >
-                                        {option.label}
+                                        {t(option.label)}
                                     </option>
                                 ))}
                             </Select>
@@ -366,11 +366,11 @@ const ContactSection = () => {
                         </FormGroup>
 
                         <FormGroup>
-                            <Label htmlFor="message">Message</Label>
+                            <Label htmlFor="message">{t("contact.message")}</Label>
                             <Textarea
                                 id="message"
                                 name="message"
-                                placeholder="Enter your message..."
+                                placeholder={t("contact.messagePlaceholder")}
                                 value={values.message}
                                 onChange={(e) =>
                                     handleChange("message", e.target.value)
@@ -396,7 +396,7 @@ const ContactSection = () => {
                             type="submit"
                             disabled={status === "loading"}
                         >
-                            {status === "loading" ? "Sending..." : "Send Message"}
+                            {status === "loading" ? t("contact.sending") : t("contact.send")}
                             <ArrowIcon />
                         </SubmitButton>
                     </Form>

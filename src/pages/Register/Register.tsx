@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
@@ -100,6 +101,7 @@ const ModalButton = styled(Link)`
 const EMPTY: RegisterFormValues = { fullName: "", email: "", password: "" };
 
 const Register = () => {
+    const t = useT();
     const [values, setValues] = useState<RegisterFormValues>(EMPTY);
     const [errors, setErrors] = useState<FieldErrors<RegisterFormValues>>({});
     const [banner, setBanner] = useState<string | null>(null);
@@ -156,7 +158,7 @@ const Register = () => {
                     err.isNetworkError ? `\u{1F50C} ${err.message}` : err.message
                 );
             } else {
-                setBanner("Something went wrong. Please try again.");
+                setBanner(tr("common.genericError"));
             }
             setSubmitting(false);
         }
@@ -165,16 +167,16 @@ const Register = () => {
     if (succeeded) {
         return (
             <AuthLayout showPanel={false}>
-                <SuccessMessage message="🎉 Registration successful! Sending you a code..." />
+                <SuccessMessage message={t("register.success")} />
             </AuthLayout>
         );
     }
 
     return (
         <AuthLayout>
-            <Title>Create Your Account</Title>
+            <Title>{t("register.title")}</Title>
             <Subtitle>
-                Join CareerMate AI and start your smart career journey
+                {t("register.subtitle")}
             </Subtitle>
 
             {banner && (
@@ -187,8 +189,8 @@ const Register = () => {
                 <TextField
                     id="fullName"
                     name="fullName"
-                    label="Full Name"
-                    placeholder="Your full name"
+                    label={t("field.fullName")}
+                    placeholder={t("field.fullNamePlaceholder")}
                     autoComplete="name"
                     maxLength={LIMITS.FULL_NAME}
                     value={values.fullName}
@@ -199,8 +201,8 @@ const Register = () => {
                     id="email"
                     name="email"
                     type="email"
-                    label="Email"
-                    placeholder="Your email"
+                    label={t("field.email")}
+                    placeholder={t("field.emailPlaceholder")}
                     autoComplete="email"
                     maxLength={LIMITS.EMAIL}
                     value={values.email}
@@ -210,8 +212,8 @@ const Register = () => {
                 <PasswordField
                     id="password"
                     name="password"
-                    label="Password"
-                    placeholder="Create a password"
+                    label={t("field.password")}
+                    placeholder={t("field.createPassword")}
                     autoComplete="new-password"
                     value={values.password}
                     invalid={Boolean(errors.password)}
@@ -219,12 +221,12 @@ const Register = () => {
                 />
 
                 <GradientButton type="submit" disabled={submitting}>
-                    {submitting ? "Creating account..." : "Create Account"}
+                    {submitting ? t("register.submitting") : t("register.submit")}
                 </GradientButton>
 
                 <Footer>
-                    Already have an account?{" "}
-                    <TextLink to="/login">Log in</TextLink>
+                    {t("register.haveAccount")}{" "}
+                    <TextLink to="/login">{t("register.logIn")}</TextLink>
                 </Footer>
             </Form>
 
@@ -235,11 +237,11 @@ const Register = () => {
                 >
                     <WarningIcon aria-hidden="true">!</WarningIcon>
                     <ModalText id="email-taken">
-                        Email already registered,
+                        {t("register.taken1")}
                         <br />
-                        please log in instead
+                        {t("register.taken2")}
                     </ModalText>
-                    <ModalButton to="/login">Go to login</ModalButton>
+                    <ModalButton to="/login">{t("common.goToLogin")}</ModalButton>
                 </Modal>
             )}
         </AuthLayout>

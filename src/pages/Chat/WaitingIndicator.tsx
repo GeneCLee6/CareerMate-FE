@@ -1,3 +1,4 @@
+import { useT } from "../../i18n/i18n";
 import { useEffect, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { colors } from "../../styles/tokens";
@@ -121,12 +122,13 @@ export interface WaitingIndicatorProps {
 
 const WaitingIndicator = ({ mayBeWaking = true }: WaitingIndicatorProps) => {
     const elapsed = useElapsedSeconds();
+    const t = useT();
 
     return (
         <Wrapper>
             {/* Announced once. The counter below changes every second, and a
                 live region around it would read every number aloud. */}
-            <ScreenReaderOnly role="status">CareerMate AI is thinking</ScreenReaderOnly>
+            <ScreenReaderOnly role="status">{t("waiting.thinking")}</ScreenReaderOnly>
             <Row aria-hidden="true">
                 <Dots data-testid="waiting-dots">
                     <Dot $delay={0} />
@@ -137,8 +139,7 @@ const WaitingIndicator = ({ mayBeWaking = true }: WaitingIndicatorProps) => {
             </Row>
             {mayBeWaking && elapsed >= EXPLAIN_AFTER && (
                 <Explanation>
-                    Still working on it. The first reply after a quiet spell can
-                    take up to a minute while the server wakes up.
+                    {t("waiting.waking")}
                 </Explanation>
             )}
         </Wrapper>

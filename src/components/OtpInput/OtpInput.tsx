@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import {
     ChangeEvent,
     ClipboardEvent,
@@ -129,7 +130,7 @@ const OtpInput = ({
                     maxLength={length}
                     disabled={disabled}
                     aria-invalid={invalid ? "true" : undefined}
-                    aria-label={`Digit ${index + 1} of ${length}`}
+                    aria-label={tr("otp.digit", { index: index + 1, length })}
                 />
             ))}
         </Boxes>

@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 import {
     createContext,
     ReactNode,
@@ -138,7 +139,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             clearStoredSession();
             setAuthToken(null);
             setSession(null);
-            showToast("Your session has expired. Please log in again.");
+            showToast(tr("auth.expired"));
         });
         return () => setSessionExpiredHandler(null);
     }, [showToast]);

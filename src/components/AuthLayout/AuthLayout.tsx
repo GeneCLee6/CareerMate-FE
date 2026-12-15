@@ -1,3 +1,5 @@
+import { useT } from "../../i18n/i18n";
+import LanguageSwitch from "../LanguageSwitch";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
@@ -37,6 +39,12 @@ const Logo = styled(Link)`
     align-items: center;
     gap: 8px;
     text-decoration: none;
+`;
+
+const HeaderActions = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 12px;
 `;
 
 const LogoIcon = styled.img`
@@ -105,15 +113,19 @@ const AuthLayout = ({
     headerAction,
     showPanel = true,
 }: AuthLayoutProps) => {
+    const t = useT();
     return (
         <Page style={showPanel ? undefined : { gridTemplateColumns: "1fr" }}>
             <Left>
                 <Header>
-                    <Logo to="/" aria-label="CareerMate AI home">
+                    <Logo to="/" aria-label={t("brand.home")}>
                         <LogoIcon src={logoIcon} alt="" />
                         <LogoText src={logoText} alt="CareerMate AI" />
                     </Logo>
-                    {headerAction}
+                    <HeaderActions>
+                        <LanguageSwitch />
+                        {headerAction}
+                    </HeaderActions>
                 </Header>
                 <Content>
                     <Column>{children}</Column>

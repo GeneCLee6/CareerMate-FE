@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
     DictationLanguage,
@@ -174,8 +175,8 @@ export function useSpeechRecognition(
             }
             setError(
                 event.error === "not-allowed"
-                    ? "Microphone access was blocked. Allow it in your browser settings to dictate."
-                    : "Could not hear you. Please try again."
+                    ? tr("speech.blocked")
+                    : tr("speech.failed")
             );
             setListening(false);
             setInterim("");

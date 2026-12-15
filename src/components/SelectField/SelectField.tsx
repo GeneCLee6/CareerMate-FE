@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import { SelectHTMLAttributes, forwardRef } from "react";
 import styled from "styled-components";
 import { colors } from "../../styles/tokens";
@@ -70,7 +71,7 @@ const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(
             id,
             label,
             options,
-            placeholder = "Select an option",
+            placeholder = tr("select.placeholder"),
             invalid,
             radius = "24px",
             value,

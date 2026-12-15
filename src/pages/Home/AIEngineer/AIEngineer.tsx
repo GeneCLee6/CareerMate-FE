@@ -1,3 +1,4 @@
+import { useT } from "../../../i18n/i18n";
 import styled from "styled-components";
 import { Section, SectionContainer } from "../../../components/Section";
 import { landingColors } from "../../../styles/tokens";
@@ -58,23 +59,23 @@ const Description = styled.p`
 `;
 
 const AIEngineer = () => {
+    const t = useT();
     return (
         <Section>
             <EngineerContainer>
                 <Background>
                     <BackgroundImage
                         src={aiEngineeringBgImg}
-                        alt="AI Engineer Background"
+                        alt={t("engineer.bgAlt")}
                     />
                 </Background>
                 <Content>
-                    <Title>Built with the Power of AI Engineering</Title>
+                    <Title>{t("engineer.title")}</Title>
                     <Subtitle>
-                        Powered by OpenAI GPT models, LangChain, and AWS Cloud.
+                        {t("engineer.subtitle")}
                     </Subtitle>
                     <Description>
-                        Developed by JR Academy’s AI Engineering program — where
-                        learning meets innovation.
+                        {t("engineer.description")}
                     </Description>
                 </Content>
             </EngineerContainer>

@@ -1,3 +1,4 @@
+import { useT } from "../../i18n/i18n";
 import { ChangeEvent, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import styled from "styled-components";
@@ -434,6 +435,7 @@ const ResumeSidebar = ({
     onDownloadResume,
     uploadError,
 }: ResumeSidebarProps) => {
+    const t = useT();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [pendingDelete, setPendingDelete] = useState<Resume | null>(null);
 
@@ -453,14 +455,14 @@ const ResumeSidebar = ({
             {open && <Backdrop onClick={onClose} />}
             <Aside $open={open}>
                 <Header>
-                    <Logo to="/" aria-label="CareerMate AI home">
+                    <Logo to="/" aria-label={t("brand.home")}>
                         <LogoIcon src={logoIcon} alt="" />
                         <LogoText src={logoText} alt="CareerMate AI" />
                     </Logo>
                     <CloseButton
                         type="button"
                         onClick={onClose}
-                        aria-label="Close sidebar"
+                        aria-label={t("sidebar.close")}
                     >
                         <Icon icon={X} size="lg" />
                     </CloseButton>
@@ -468,18 +470,18 @@ const ResumeSidebar = ({
 
                 <ChatsSection aria-labelledby="sidebar-chats">
                     <SectionHeader>
-                        <SectionTitle id="sidebar-chats">Chats</SectionTitle>
+                        <SectionTitle id="sidebar-chats">{t("sidebar.chats")}</SectionTitle>
                         <IconButton
                             type="button"
                             onClick={onNewConversation}
-                            aria-label="New chat"
-                            title="New chat"
+                            aria-label={t("sidebar.newChat")}
+                            title={t("sidebar.newChat")}
                         >
                             <Icon icon={SquarePen} size="md" />
                         </IconButton>
                     </SectionHeader>
                     {conversations.length === 0 ? (
-                        <Hint>Your conversations will appear here.</Hint>
+                        <Hint>{t("sidebar.empty")}</Hint>
                     ) : (
                         <ConversationList>
                             {conversations.map((conversation) => {
@@ -507,7 +509,7 @@ const ResumeSidebar = ({
 
                 <ResumeSection aria-labelledby="sidebar-resume">
                     <SectionHeader>
-                        <SectionTitle id="sidebar-resume">Resume</SectionTitle>
+                        <SectionTitle id="sidebar-resume">{t("sidebar.resume")}</SectionTitle>
                     </SectionHeader>
 
                     {resumes.length > 0 && (
@@ -526,8 +528,8 @@ const ResumeSidebar = ({
                     {resumes.length === 0 && !uploading ? (
                         <UploadPrompt type="button" onClick={chooseFile}>
                             <Icon icon={Upload} size="lg" />
-                            Upload your resume
-                            <span>PDF, up to 10 MB</span>
+                            {t("sidebar.upload")}
+                            <span>{t("sidebar.uploadHint")}</span>
                         </UploadPrompt>
                     ) : (
                         <UploadAnother
@@ -536,7 +538,7 @@ const ResumeSidebar = ({
                             disabled={uploading}
                         >
                             <Icon icon={Plus} size="sm" />
-                            {uploading ? "Uploading…" : "Upload another"}
+                            {uploading ? t("sidebar.uploading") : t("sidebar.uploadAnother")}
                         </UploadAnother>
                     )}
                     <input
@@ -551,13 +553,13 @@ const ResumeSidebar = ({
                         <>
                             <UploadingHint>
                                 {uploadProgress >= 1
-                                    ? `Processing ${uploadingName}…`
-                                    : `Uploading ${uploadingName}…`}
+                                    ? t("sidebar.processing", { name: uploadingName ?? "" })
+                                    : t("sidebar.uploadingName", { name: uploadingName ?? "" })}
                             </UploadingHint>
                             <ProgressRow>
                                 <ProgressTrack
                                     role="progressbar"
-                                    aria-label={`Uploading ${uploadingName}`}
+                                    aria-label={t("sidebar.uploadingName", { name: uploadingName ?? "" })}
                                     aria-valuenow={Math.round(uploadProgress * 100)}
                                     aria-valuemin={0}
                                     aria-valuemax={100}
@@ -582,7 +584,7 @@ const ResumeSidebar = ({
                         <UserName>{user.displayName || user.fullName}</UserName>
                         {fieldLabel && <UserField>{fieldLabel}</UserField>}
                     </UserText>
-                    <SettingsLink to="/settings" aria-label="Settings" title="Settings">
+                    <SettingsLink to="/settings" aria-label={t("settings.link")} title={t("settings.link")}>
                         <Icon icon={Settings} size="lg" />
                     </SettingsLink>
                 </UserRow>
@@ -590,15 +592,14 @@ const ResumeSidebar = ({
 
             {pendingDelete && (
                 <ConfirmDialog
-                    title="Delete this resume?"
+                    title={t("sidebar.deleteTitle")}
                     message={
                         <>
-                            <strong>{pendingDelete.fileName}</strong> will be
-                            deleted, and the assistant will no longer be able to
-                            read it. This cannot be undone.
+                            <strong>{pendingDelete.fileName}</strong>{" "}
+                            {t("sidebar.deleteBody")}
                         </>
                     }
-                    confirmLabel="Delete"
+                    confirmLabel={t("common.delete")}
                     danger
                     onCancel={() => setPendingDelete(null)}
                     onConfirm={() => {

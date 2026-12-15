@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import styled from "styled-components";
@@ -125,6 +126,7 @@ export interface VerifyEmailState {
 }
 
 const VerifyEmail = () => {
+    const t = useT();
     const location = useLocation();
     const state = (location.state as VerifyEmailState | null) ?? {};
     const email = state.email?.trim() ?? "";
@@ -163,7 +165,7 @@ const VerifyEmail = () => {
         if (err instanceof ApiError) {
             setBanner(err.isNetworkError ? `\u{1F50C} ${err.message}` : err.message);
         } else {
-            setBanner("Something went wrong. Please try again.");
+            setBanner(tr("common.genericError"));
         }
     }, []);
 
@@ -171,7 +173,7 @@ const VerifyEmail = () => {
         e.preventDefault();
 
         if (code.length !== CODE_LENGTH) {
-            setBanner(`Please enter the ${CODE_LENGTH}-digit code.`);
+            setBanner(tr("otp.enterCode", { length: CODE_LENGTH }));
             setCodeRejected(true);
             return;
         }
@@ -205,7 +207,7 @@ const VerifyEmail = () => {
             await authApi.resendVerification(email);
             setCode("");
             setCooldown(RESEND_COOLDOWN_SECONDS);
-            setBanner("A new code is on its way.");
+            setBanner(tr("verify.resent"));
         } catch (err) {
             reportError(err);
         } finally {
@@ -222,7 +224,7 @@ const VerifyEmail = () => {
     if (succeeded) {
         return (
             <AuthLayout showPanel={false}>
-                <SuccessMessage message="🎉 Email verified! Logging you in..." />
+                <SuccessMessage message={t("verify.done")} />
             </AuthLayout>
         );
     }
@@ -233,7 +235,7 @@ const VerifyEmail = () => {
             headerAction={
                 <BackButton type="button" onClick={() => navigate("/register")}>
                     <Icon icon={ArrowLeft} size="md" />
-                    Back
+                    {t("common.back")}
                 </BackButton>
             }
         >
@@ -241,9 +243,9 @@ const VerifyEmail = () => {
                 <IconBadge>
                     <Icon icon={Mail} size="xl" />
                 </IconBadge>
-                <Title>Verify your email</Title>
+                <Title>{t("verify.title")}</Title>
                 <Subtitle>
-                    Input the code that was sent to {maskEmail(email)}
+                    {t("otp.sentTo", { email: maskEmail(email) })}
                 </Subtitle>
 
                 {banner && (
@@ -261,18 +263,18 @@ const VerifyEmail = () => {
                         disabled={submitting}
                     />
                     <GradientButton type="submit" disabled={submitting}>
-                        {submitting ? "Checking..." : "Verify"}
+                        {submitting ? t("common.checking") : t("verify.submit")}
                     </GradientButton>
                     <Footer>
-                        Didn&apos;t get any code?{" "}
+                        {t("otp.noCode")}{" "}
                         <LinkButton
                             type="button"
                             onClick={handleResend}
                             disabled={submitting || cooldown > 0}
                         >
                             {cooldown > 0
-                                ? `Resend in ${cooldown}s`
-                                : "Resend code"}
+                                ? t("verify.resendIn", { seconds: cooldown })
+                                : t("verify.resend")}
                         </LinkButton>
                     </Footer>
                 </Form>

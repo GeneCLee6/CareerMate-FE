@@ -1,3 +1,4 @@
+import { tr } from "../../i18n/i18n";
 import { ReactNode, useId } from "react";
 import styled from "styled-components";
 import Modal from "../Modal";
@@ -89,7 +90,7 @@ const ConfirmDialog = ({
             <Message>{message}</Message>
             <Actions>
                 <CancelButton type="button" onClick={onCancel}>
-                    Cancel
+                    {tr("common.cancel")}
                 </CancelButton>
                 <ConfirmButton type="button" $danger={danger} onClick={onConfirm}>
                     {confirmLabel}

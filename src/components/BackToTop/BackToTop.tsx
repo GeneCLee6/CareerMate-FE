@@ -1,3 +1,4 @@
+import { useT } from "../../i18n/i18n";
 import { useCallback, useEffect, useState } from "react";
 import styled from "styled-components";
 import { ArrowUp } from "lucide-react";
@@ -24,6 +25,7 @@ const Button = styled.button<{ $visible: boolean }>`
 `;
 
 const BackToTop = () => {
+    const t = useT();
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
@@ -42,7 +44,7 @@ const BackToTop = () => {
         <Button
             type="button"
             id="backToTop"
-            aria-label="Back to top"
+            aria-label={t("backToTop")}
             $visible={visible}
             onClick={scrollToTop}
         >

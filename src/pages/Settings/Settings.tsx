@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { ChangeEvent, useRef, useState } from "react";
 import styled from "styled-components";
 import AppHeader from "../../components/AppHeader";
@@ -14,7 +15,7 @@ import BasicInfoPanel from "./BasicInfoPanel";
 import CareerPanel from "./CareerPanel";
 import SecurityPanel from "./SecurityPanel";
 import ChatHistoryPanel from "./ChatHistoryPanel";
-import { FIELD_OPTIONS } from "../Onboarding/options";
+import { FIELD_OPTIONS, GOAL_OPTIONS } from "../Onboarding/options";
 import { colors, fontFamily } from "../../styles/tokens";
 import { AVATAR_ACCEPT, validateAvatarFile } from "../../utils/fileValidation";
 
@@ -174,9 +175,9 @@ const Tab = styled.button<{ $active: boolean }>`
 `;
 
 const TABS = [
-    { id: "basic", label: "Basic Info" },
-    { id: "career", label: "Career & Learning" },
-    { id: "security", label: "Account & Security" },
+    { id: "basic", label: "basic.title" },
+    { id: "career", label: "career.title" },
+    { id: "security", label: "security.title" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -188,6 +189,7 @@ const TAB_ICONS: Record<TabId, LucideIcon> = {
 };
 
 const Settings = () => {
+    const t = useT();
     const [tab, setTab] = useState<TabId>("basic");
     const [uploading, setUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -199,7 +201,10 @@ const Settings = () => {
 
     const fieldLabel =
         FIELD_OPTIONS.find((option) => option.value === user.field)?.label ?? "";
-    const meta = [fieldLabel, user.goal].filter(Boolean).join(" · ");
+    // A preset goal is stored in English; show it in the interface language
+    const goalLabel =
+        GOAL_OPTIONS.find((option) => option.value === user.goal)?.label ?? user.goal;
+    const meta = [fieldLabel, goalLabel].filter(Boolean).join(" · ");
 
     async function handleAvatarChange(e: ChangeEvent<HTMLInputElement>) {
         const file = e.target.files?.[0];
@@ -219,12 +224,12 @@ const Settings = () => {
             const fileKey = await uploadFile(file, "avatar");
             const updated = await updateAvatar(fileKey);
             updateUser(updated);
-            showToast("Profile photo updated");
+            showToast(tr("settings.photoUpdated"));
         } catch (err) {
             showToast(
                 err instanceof ApiError
                     ? err.message
-                    : "Upload failed. Please try again.",
+                    : tr("upload.failed"),
                 5000
             );
         } finally {
@@ -243,9 +248,9 @@ const Settings = () => {
         <Page>
             <AppHeader />
             <Content>
-                <Title>Personal Settings</Title>
+                <Title>{t("settings.title")}</Title>
                 <Subtitle>
-                    Update your basic info, career focus and account security.
+                    {t("settings.subtitle")}
                 </Subtitle>
 
                 <ProfileCard>
@@ -253,7 +258,7 @@ const Settings = () => {
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploading}
-                        aria-label="Change profile photo"
+                        aria-label={t("settings.changePhoto")}
                     >
                         <Avatar
                             name={user.fullName}
@@ -278,7 +283,7 @@ const Settings = () => {
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploading}
                     >
-                        {uploading ? "Uploading..." : "Upload Now"}
+                        {uploading ? t("settings.uploading") : t("settings.uploadNow")}
                     </UploadButton>
 
                     <input
@@ -291,7 +296,7 @@ const Settings = () => {
                 </ProfileCard>
 
                 <Body>
-                    <Tabs aria-label="Settings sections">
+                    <Tabs aria-label={t("settings.sections")}>
                         {TABS.map(({ id, label }) => {
                             return (
                                 <Tab
@@ -302,7 +307,7 @@ const Settings = () => {
                                     onClick={() => setTab(id)}
                                 >
                                     <Icon icon={TAB_ICONS[id]} size="lg" />
-                                    {label}
+                                    {t(label)}
                                 </Tab>
                             );
                         })}

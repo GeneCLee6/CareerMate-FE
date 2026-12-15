@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 import { ApiError } from "./client";
 
 /**
@@ -37,7 +38,7 @@ export function putWithProgress(
                 return;
             }
             reject(
-                new ApiError("Upload failed. Please try again.", request.status)
+                new ApiError(tr("upload.failed"), request.status)
             );
         };
 
@@ -53,7 +54,7 @@ export function putWithProgress(
             );
             reject(
                 new ApiError(
-                    "Could not reach file storage. Please try again.",
+                    tr("upload.unreachable"),
                     0,
                     true
                 )
@@ -61,7 +62,7 @@ export function putWithProgress(
         };
 
         request.onabort = () =>
-            reject(new ApiError("Upload cancelled.", 0, true));
+            reject(new ApiError(tr("upload.cancelled"), 0, true));
 
         request.send(file);
     });

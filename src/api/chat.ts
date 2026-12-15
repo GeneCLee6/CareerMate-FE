@@ -1,3 +1,4 @@
+import { tr } from "../i18n/i18n";
 import { ApiError, apiClient, openStream, SuccessData } from "./client";
 import { createSseParser } from "./sse";
 
@@ -117,7 +118,7 @@ export async function streamMessage(
         signal
     );
     if (!response.body) {
-        throw new ApiError("Streaming is not supported by this browser.", 0);
+        throw new ApiError(tr("api.noStreaming"), 0);
     }
 
     let result: SendMessageResult | null = null;
@@ -160,7 +161,7 @@ export async function streamMessage(
     if (failure) throw failure;
     if (!result) {
         throw new ApiError(
-            "The connection closed before the reply finished. Please try again.",
+            tr("api.streamClosed"),
             0,
             true
         );

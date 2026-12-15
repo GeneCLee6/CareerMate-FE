@@ -1,3 +1,4 @@
+import { tr, useT } from "../../i18n/i18n";
 import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import styled from "styled-components";
@@ -85,6 +86,7 @@ const TextLink = styled(Link)`
 `;
 
 const Login = () => {
+    const t = useT();
     const [values, setValues] = useState<LoginFormValues>({
         email: "",
         password: "",
@@ -132,7 +134,7 @@ const Login = () => {
                 password: values.password,
             });
 
-            showToast("Logged in successfully. Redirecting...");
+            showToast(tr("login.success"));
             signIn(session, remember);
             window.setTimeout(
                 () => navigate(redirectTo, { replace: true }),
@@ -153,12 +155,12 @@ const Login = () => {
                 return;
             } else if (err instanceof ApiError && err.status === 401) {
                 // Don't echo which half was wrong — the design shows one message.
-                setBanner("Invalid email or password. Please try again.");
+                setBanner(tr("login.invalid"));
                 setCredentialsRejected(true);
             } else if (err instanceof ApiError) {
                 setBanner(err.message);
             } else {
-                setBanner("Something went wrong. Please try again.");
+                setBanner(tr("common.genericError"));
             }
             setSubmitting(false);
         }
@@ -166,8 +168,8 @@ const Login = () => {
 
     return (
         <AuthLayout>
-            <Title>Welcome Back</Title>
-            <Subtitle>Log in to continue your AI journey</Subtitle>
+            <Title>{t("login.title")}</Title>
+            <Subtitle>{t("login.subtitle")}</Subtitle>
 
             {banner && (
                 <BannerSlot>
@@ -180,8 +182,8 @@ const Login = () => {
                     id="email"
                     name="email"
                     type="email"
-                    label="Email"
-                    placeholder="Your email"
+                    label={t("field.email")}
+                    placeholder={t("field.emailPlaceholder")}
                     autoComplete="email"
                     value={values.email}
                     invalid={Boolean(errors.email) || credentialsRejected}
@@ -190,8 +192,8 @@ const Login = () => {
                 <PasswordField
                     id="password"
                     name="password"
-                    label="Password"
-                    placeholder="Your password"
+                    label={t("field.password")}
+                    placeholder={t("field.passwordPlaceholder")}
                     autoComplete="current-password"
                     value={values.password}
                     invalid={Boolean(errors.password) || credentialsRejected}
@@ -205,18 +207,18 @@ const Login = () => {
                             checked={remember}
                             onChange={(e) => setRemember(e.target.checked)}
                         />
-                        Remember Me
+                        {t("login.remember")}
                     </Remember>
-                    <TextLink to="/forgot-password">Forgot Password?</TextLink>
+                    <TextLink to="/forgot-password">{t("login.forgot")}</TextLink>
                 </Row>
 
                 <GradientButton type="submit" disabled={submitting}>
-                    {submitting ? "Logging in..." : "Log In"}
+                    {submitting ? t("login.submitting") : t("login.submit")}
                 </GradientButton>
 
                 <Footer>
-                    Don&apos;t have an account?{" "}
-                    <TextLink to="/register">Sign up</TextLink>
+                    {t("login.noAccount")}{" "}
+                    <TextLink to="/register">{t("login.signUp")}</TextLink>
                 </Footer>
             </Form>
         </AuthLayout>
