@@ -27,7 +27,7 @@ export const zhTW: Record<MessageKey, string> = {
     "action.chatAlt": "AI 助理對話畫面",
     "engineer.bgAlt": "AI 工程背景",
     "engineer.title": "以 AI 工程打造",
-    "engineer.subtitle": "採用 OpenAI GPT 模型、LangChain 與 AWS 雲端。",
+    "engineer.subtitle": "採用 Claude API，回覆即時串流，履歷存放在 AWS S3。",
     "engineer.description": "由 JR Academy 的 AI 工程課程開發，在學習中實踐創新。",
     "cta.title": "準備好讓職涯更上一層樓了嗎？",
     "cta.line1": "今天就開始你的 AI 求職旅程。",
