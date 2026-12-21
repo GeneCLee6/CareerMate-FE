@@ -185,6 +185,7 @@ export const zhTW: Record<MessageKey, string> = {
     "attach.tooLarge": "{name} 超過 {limit}MB。",
     "attach.unreadable": "無法讀取 {name}。",
     "api.network": "網路連線有問題，請稍後再試。",
+    "api.waking": "伺服器啟動中，大約需要一分鐘，完成後會自動繼續。",
     "api.noStreaming": "這個瀏覽器不支援串流回覆。",
     "api.streamClosed": "回覆完成前連線就中斷了，請再試一次。",
     "upload.failed": "上傳失敗，請再試一次。",

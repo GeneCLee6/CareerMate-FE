@@ -1,7 +1,10 @@
 import { tr } from "../i18n/i18n";
-const BASE_URL = (
-    process.env.REACT_APP_API_BASE_URL ?? "http://localhost:3000/v1"
-).replace(/\/$/, "");
+import {
+    BASE_URL,
+    markServerSeen,
+    markServerUnknown,
+    waitForServer,
+} from "./wake";
 
 /**
  * An error the API answered with. `status` is the HTTP status; `isNetworkError`
@@ -62,32 +65,44 @@ interface RequestOptions {
     handlesUnauthorized?: boolean;
 }
 
+/**
+ * Sends a request once the server is awake (see `wake.ts`). It is sent at most
+ * once; a failure to reach the server becomes a network `ApiError`.
+ */
+async function send(path: string, init: RequestInit): Promise<Response> {
+    if (!(await waitForServer(init.signal ?? undefined))) {
+        throw new ApiError(tr("api.network"), 0, true);
+    }
+    try {
+        const response = await fetch(`${BASE_URL}${path}`, init);
+        markServerSeen();
+        return response;
+    } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+            throw err;
+        }
+        markServerUnknown();
+        throw new ApiError(tr("api.network"), 0, true);
+    }
+}
+
 async function request<TResponse>(
     method: Method,
     path: string,
     { body, token, signal, handlesUnauthorized }: RequestOptions = {}
 ): Promise<TResponse> {
     const bearer = token === undefined ? authToken : token;
-    let response: Response;
-
-    try {
-        response = await fetch(`${BASE_URL}${path}`, {
-            method,
-            headers: {
-                ...(body === undefined
-                    ? {}
-                    : { "Content-Type": "application/json" }),
-                ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
-            },
-            body: body === undefined ? undefined : JSON.stringify(body),
-            signal,
-        });
-    } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") {
-            throw err;
-        }
-        throw new ApiError(tr("api.network"), 0, true);
-    }
+    const response = await send(path, {
+        method,
+        headers: {
+            ...(body === undefined
+                ? {}
+                : { "Content-Type": "application/json" }),
+            ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+    });
 
     const payload = (await response.json().catch(() => null)) as
         | TResponse
@@ -132,25 +147,16 @@ export async function openStream(
     signal?: AbortSignal
 ): Promise<Response> {
     const bearer = authToken;
-    let response: Response;
-
-    try {
-        response = await fetch(`${BASE_URL}${path}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Accept: "text/event-stream",
-                ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
-            },
-            body: JSON.stringify(body),
-            signal,
-        });
-    } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") {
-            throw err;
-        }
-        throw new ApiError(tr("api.network"), 0, true);
-    }
+    const response = await send(path, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Accept: "text/event-stream",
+            ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+        },
+        body: JSON.stringify(body),
+        signal,
+    });
 
     if (!response.ok) {
         if (response.status === 401 && bearer) {

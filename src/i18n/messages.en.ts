@@ -184,6 +184,7 @@ export const en = {
     "attach.tooLarge": "{name} is larger than {limit}MB.",
     "attach.unreadable": "Could not read {name}.",
     "api.network": "Network error, please try again later.",
+    "api.waking": "The server is starting up. This can take about a minute, then your request continues by itself.",
     "api.noStreaming": "Streaming is not supported by this browser.",
     "api.streamClosed": "The connection closed before the reply finished. Please try again.",
     "upload.failed": "Upload failed. Please try again.",

@@ -9,8 +9,9 @@ Testing Library
 
 **Live:** [careermate.pages.dev](https://careermate.pages.dev), on Cloudflare
 Pages. It talks to the backend on Render's free tier, which sleeps when idle,
-so the first request after a quiet spell can take around 50 seconds; the chat
-screen shows a waiting indicator with an elapsed-time counter meanwhile.
+so the first request after a quiet spell can take around 50 seconds. Opening
+any page starts it, and requests are held behind a "starting up" notice until
+it answers, then sent once (`src/api/wake.ts`).
 Signing up needs an emailed verification code.
 
 Backend repository, including the Claude integration and the eval harness:

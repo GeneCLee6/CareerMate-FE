@@ -17,11 +17,13 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import GuestOnlyRoute from "./components/GuestOnlyRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./components/Toast";
+import ServerWakeNotice from "./components/ServerWakeNotice";
 
 function App() {
     // Toasts wrap auth: AuthProvider raises one when a session expires.
     return (
         <ToastProvider>
+            <ServerWakeNotice />
             <AuthProvider>
                 <Router>
                     <div className="App">

@@ -1,3 +1,4 @@
+import { markServerSeen } from "./wake";
 import { streamMessage } from "./chat";
 import { ApiError, setAuthToken, setSessionExpiredHandler } from "./client";
 
@@ -37,6 +38,7 @@ const assistantMessage = {
 let fetchMock: jest.Mock;
 
 beforeEach(() => {
+    markServerSeen();
     fetchMock = jest.fn();
     global.fetch = fetchMock as unknown as typeof fetch;
     setAuthToken("token-1");

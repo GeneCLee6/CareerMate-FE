@@ -1,3 +1,4 @@
+import { markServerSeen } from "./wake";
 import {
     ApiError,
     apiClient,
@@ -27,6 +28,7 @@ function emptyResponse(status = 204) {
 }
 
 beforeEach(() => {
+    markServerSeen();
     fetchMock.mockReset();
     global.fetch = fetchMock as unknown as typeof fetch;
     setAuthToken(null);
