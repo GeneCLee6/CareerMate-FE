@@ -1,3 +1,4 @@
+import { markServerSeen } from "../api/wake";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AuthProvider, useAuth } from "./AuthContext";
@@ -45,6 +46,7 @@ const renderProbe = (remember = false) =>
 const state = () => screen.getByTestId("state").textContent;
 
 beforeEach(() => {
+    markServerSeen();
     localStorage.clear();
     sessionStorage.clear();
     fetchMock.mockReset();

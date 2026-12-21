@@ -1,3 +1,4 @@
+import { markServerSeen } from "./wake";
 import { createResume, getResumes } from "./resumes";
 import { setAuthToken } from "./client";
 
@@ -20,6 +21,7 @@ function ok(body: unknown, status = 200) {
 }
 
 beforeEach(() => {
+    markServerSeen();
     fetchMock.mockReset();
     global.fetch = fetchMock as unknown as typeof fetch;
     setAuthToken("tok");
