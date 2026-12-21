@@ -26,7 +26,7 @@ export const en = {
     "action.chatAlt": "AI Assistant Chat",
     "engineer.bgAlt": "AI Engineer Background",
     "engineer.title": "Built with the Power of AI Engineering",
-    "engineer.subtitle": "Powered by OpenAI GPT models, LangChain, and AWS Cloud.",
+    "engineer.subtitle": "Powered by the Claude API, with live streamed replies and resume storage on AWS S3.",
     "engineer.description": "Developed by JR Academy’s AI Engineering program — where learning meets innovation.",
     "cta.title": "Ready to level up your career?",
     "cta.line1": "Start your AI-powered journey today.",
